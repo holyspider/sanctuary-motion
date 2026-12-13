@@ -2,6 +2,20 @@
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
 
+## Download the desktop app
+
+Sign in to GitHub, choose your computer below, and unzip the download.
+
+| Computer | Version 1.3.0 preview |
+| --- | --- |
+| Windows x64 | [Download Windows Setup (.exe in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49062383676/artifacts/16654815730) |
+| Mac with Apple silicon (M-series) | [Download Mac Apple silicon (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49062383676/artifacts/16654576460) |
+| Mac with Intel processor | [Download Mac Intel (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49062383676/artifacts/16654372213) |
+
+On Windows, open the extracted setup file. On macOS 13 or newer, open the disk image and drag Sanctuary Motion to Applications.
+
+These preview builds are hosted in [GitHub Actions](https://github.com/holyspider/sanctuary-motion/actions/runs/49062383676) and expire March 13, 2027 UTC. The Windows installer is unsigned and the Mac builds are ad hoc signed and unnotarized. Your computer may block installation.
+
 ## Start in the browser
 
 Extract the project and open **assets/index.html** in a recent desktop browser. No installation or sign-in is required. The desktop build instructions are below.

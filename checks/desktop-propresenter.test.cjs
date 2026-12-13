@@ -103,7 +103,8 @@ test('menu setup persists; trusted blob ticket saves exactly once, verifies, and
  assert.equal(cancelled,2,'replaying a completed ticket is denied');
  assert.deepEqual(await fs.readFile(path.join(folder,filename)),png);
  assert.deepEqual(await call('reveal'),{ok:true});
- assert.deepEqual(revealed,[path.join(folder,filename)]);
+ // macOS temporary folders can be exposed through /var and /private/var.
+ assert.deepEqual(revealed,[await fs.realpath(path.join(folder,filename))]);
  attachProPresenter(inputs);
  assert.deepEqual(await call('status'),{configured:true,folderName:'Media'});
 });

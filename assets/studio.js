@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), preview=$('preview'), viewport=$('viewport'), ctx=preview.getContext('2d',{alpha:false});
 const rangeIds=Object.keys(MotionStudio.ranges);
 const motionIds=['speed','movement','zoom','shiftX','shiftY','stopMotion'],colorIds=['brightness','contrast','saturation','hue'];
-const keys=['bg','accent','second','strength','shade','size','width','height','seconds','showText','segments','titleOn','titleText','titleSub','titlePos','titleStyle','titleSize','titleColor','fps','quality','ease','trimStart','trimEnd','clipFit','clipReverse',...rangeIds];
+const keys=['remaster','bg','accent','second','strength','shade','size','width','height','seconds','showText','segments','titleOn','titleText','titleSub','titlePos','titleStyle','titleSize','titleColor','fps','quality','ease','trimStart','trimEnd','clipFit','clipReverse',...rangeIds];
 for(const id of rangeIds){
  const data=MotionStudio.ranges[id], row=document.createElement('div'), label=document.createElement('label'), out=document.createElement('output'), slider=document.createElement('input'), help=document.createElement('small');
  row.className='controlRow';label.className='range';label.htmlFor=id;label.append(data.label);out.id=id+'Value';out.htmlFor=id;
@@ -12,15 +12,15 @@ for(const id of rangeIds){
 }
 MotionStudio.palettes.forEach(([label],i)=>{const option=document.createElement('option');option.textContent=label;option.value=i;$('palette').append(option);});
 $('palette').onchange=()=>{const v=$('palette').value;if(v==='')return;const p=MotionStudio.palettes[+v];$('bg').value=p[1];$('accent').value=p[2];if(p[3]&&assets[selected].second)$('second').value=p[3];refresh();};
-const assets=Engine.looks, finishLooks=assets.filter(l=>l.kind!=='media'), finishById=new Map(finishLooks.map(l=>[l.id,l])), filters=['All','Favorites',Radiance.category,WorshipStudio.category,'Studio Originals',...CatalogStudio.categories,...ExtraStudio.categories], cards=[];
-const boolKey=k=>k==='showText'||k==='titleOn'||k==='clipReverse';
+const assets=Engine.looks, finishLooks=assets.filter(l=>l.kind!=='media'), finishById=new Map(finishLooks.map(l=>[l.id,l])), filters=['All','Favorites',Weather.category,Radiance.category,WorshipStudio.category,'Studio Originals',...CatalogStudio.categories,...ExtraStudio.categories], cards=[];
+const boolKey=k=>k==='remaster'||k==='showText'||k==='titleOn'||k==='clipReverse';
 const effectDefs=Engine.effects;
 const hasExtra=e=>Array.isArray(e.controls);
 const freshFx=e=>({on:false,amount:e.amount,params:hasExtra(e)?TextureStudio.settings(e):{}});
 const colorOK=v=>/^#[0-9a-f]{6}$/i.test(v||'');
 let filter='All',fx=Object.fromEntries(effectDefs.map(f=>[f.id,freshFx(f)]));
 $('lookBadge').textContent=assets.length;
-let selected=assets.findIndex(l=>l.id==='radiance-silk'),phase=0,lastTime=0,busy=false,stopSignal=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let selected=assets.findIndex(l=>l.id==='weather-window'),phase=0,lastTime=0,busy=false,stopSignal=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lookState={}, appearanceState={};
 const appearanceKeys=['bg','accent','second','strength','segments'];
 function saveAppearance(){const l=assets[selected];appearanceState[l.id]=Object.fromEntries(appearanceKeys.map(k=>[k,$(k).value]));}
@@ -30,12 +30,12 @@ let settings, mediaQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const status=text=>{$('status').textContent=text;};
 const pause=(ms)=>new Promise(r=>setTimeout(r,ms));
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
-const snapshot=()=>({...assets[selected],lookSettings:{...lookState[assets[selected].id]},finishes:finishes.map(f=>({...f,params:{...f.params}})),clip:assets[selected].kind==='media'&&clipLoaded?{video:clipElement,fit:$('clipFit').value,reverse:$('clipReverse').checked,start:+$('trimStart').value,end:+$('trimEnd').value}:null,bg:$('bg').value,accent:$('accent').value,second:assets[selected].second?$('second').value:undefined,customSecond:!!assets[selected].second&&$('second').value!==assets[selected].second,strength:+$('strength').value,shade:+$('shade').value,seconds:+$('seconds').value,segments:+$('segments').value,titleOn:$('titleOn').checked,title:$('titleText').value,titleSub:$('titleSub').value,titlePos:$('titlePos').value,titleStyle:$('titleStyle').value,titleSize:+$('titleSize').value,titleColor:$('titleColor').value,fps:+$('fps').value,quality:$('quality').value,ease:$('ease').value,...Object.fromEntries(rangeIds.map(id=>[id,+$(id).value])),fx:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,o.on?o.amount:0])),fxParams:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,{...o.params}]))});
+const snapshot=()=>({remaster:$('remaster').checked,...assets[selected],lookSettings:{...lookState[assets[selected].id]},finishes:finishes.map(f=>({...f,params:{...f.params}})),clip:assets[selected].kind==='media'&&clipLoaded?{video:clipElement,fit:$('clipFit').value,reverse:$('clipReverse').checked,start:+$('trimStart').value,end:+$('trimEnd').value}:null,bg:$('bg').value,accent:$('accent').value,second:assets[selected].second?$('second').value:undefined,customSecond:!!assets[selected].second&&$('second').value!==assets[selected].second,strength:+$('strength').value,shade:+$('shade').value,seconds:+$('seconds').value,segments:+$('segments').value,titleOn:$('titleOn').checked,title:$('titleText').value,titleSub:$('titleSub').value,titlePos:$('titlePos').value,titleStyle:$('titleStyle').value,titleSize:+$('titleSize').value,titleColor:$('titleColor').value,fps:+$('fps').value,quality:$('quality').value,ease:$('ease').value,...Object.fromEntries(rangeIds.map(id=>[id,+$(id).value])),fx:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,o.on?o.amount:0])),fxParams:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,{...o.params}]))});
 function getSize(){return $('size').value==='custom'?Engine.dimensions($('width').value,$('height').value):$('size').value.split(',').map(Number);}
 function paint(){syncTime();MotionStudio.paint(ctx,preview.width,preview.height,phase,settings);}
 function persist(){try{saveAppearance();let p={selected,selectedId:assets[selected].id,fx,lookState,appearanceState,finishes};for(const k of keys)p[k]=boolKey(k)?$(k).checked:$(k).value;localStorage.setItem('sunday-motion-v1',JSON.stringify(p));}catch{}}
 function refresh(save=true){
- settings=snapshot();const [w,h]=getSize(),scale=Math.min(960/w,670/h,1),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+ settings=snapshot();$('remasterRow').hidden=['weather','media'].includes(settings.kind);const [w,h]=getSize(),scale=Math.min(960/w,670/h,1),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
  if(preview.width!==cw)preview.width=cw;if(preview.height!==ch)preview.height=ch;
  $('secondField').hidden=!assets[selected].second;$('current').textContent=settings.name;$('lookDetail').textContent=settings.detail;$('mirrorRow').hidden=true;$('intValue').value=settings.strength+'%';$('dimValue').value=settings.shade+'%';
  const loop=MotionStudio.phasePlan(0,settings);
@@ -105,9 +105,9 @@ function goToSettings(){openDock('inspector');activateTab('look',!wideDesk.match
 function choose(i){if(busy)return;saveAppearance();selected=i;restoreAppearance(assets[i]);phase=0;buildLookSettings();refresh();seekPreview();goToSettings();}
 const thumbs=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){paintThumb(e.target);thumbs.unobserve(e.target);}},{root:$('lookScroll'),rootMargin:'200px'}):null;
 function paintThumb(icon){const item=assets[+icon.dataset.look];
- const c=icon.getContext('2d',{alpha:false});Engine.draw(c,icon.width,icon.height,.16,{...item,shade:20});
+ const c=icon.getContext('2d',{alpha:false});Engine.draw(c,icon.width,icon.height,.16,{...item,shade:20,remaster:$('remaster').checked});
  if(item.kind==='media'){c.fillStyle=item.accent;c.font='38px system-ui';c.textAlign='center';c.fillText('▶',icon.width/2,icon.height*.63);}}
-const galleryRank=l=>l.kind==='radiance'?-1:l.kind==='media'?0:l.kind==='worship-art'?1:l.kind==='studio'?2:l.kind?3:4;
+const galleryRank=l=>l.kind==='weather'?-2:l.kind==='radiance'?-1:l.kind==='media'?0:l.kind==='worship-art'?1:l.kind==='studio'?2:l.kind?3:4;
 const galleryOrder=assets.map((_,i)=>i).sort((a,b)=>galleryRank(assets[a])-galleryRank(assets[b])||a-b);
 for(const i of galleryOrder){
  const item=assets[i];
@@ -181,6 +181,12 @@ document.addEventListener('keydown',event=>{
  if(event.repeat||busy||event.ctrlKey||event.altKey||event.metaKey||event.target.closest('input,select,textarea,button,[contenteditable]'))return;
  if(event.code==='Space'){event.preventDefault();$('play').click();}
  if(event.key==='/'){event.preventDefault();openDock('library');$('lookSearch').focus();}
+});
+$('remaster').addEventListener('change',()=>{
+ for(const card of cards){
+  const icon=card.querySelector('canvas');
+  if(thumbs)thumbs.observe(icon);else paintThumb(icon);
+ }
 });
 const effectNodes={};
 for(const group of ['Analog & digital','Paint & print','Light & optics','Classic effects']){

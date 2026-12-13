@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const e=require('../assets/engine.js'),extra=require('../assets/looks.js');
-assert.equal(e.looks.length,192);
-assert.equal(new Set(e.looks.map(l=>l.id)).size,192);
+assert.equal(e.looks.length,198);
+assert.equal(new Set(e.looks.map(l=>l.id)).size,198);
 assert.equal(e.looks[0].id,'ember');
 assert.equal(extra.categories.length,6);
 assert.deepEqual(e.dimensions(1919,0),[1920,1080]);
@@ -23,7 +23,7 @@ for(const look of e.looks){
  seen.add(createHash('sha256').update(JSON.stringify(first)).digest('hex'));
  for(const sz of [[1080,1920],[2560,1080]])assert.ok(draw(look,.987,...sz).length>0);
 }
-assert.equal(seen.size,192,'render signatures differ');
+assert.equal(seen.size,198,'render signatures differ');
 for(const f of e.effects)assert.notDeepEqual(draw(e.looks[0],.18),draw({...e.looks[0],fx:{[f.id]:65}},.18),f.id);
 assert.ok(draw({...e.looks[0],titleOn:true,title:'Sunday Worship'},.18).some(v=>v[0]==='fillText'&&v[1]==='Sunday Worship'));
 assert.notDeepEqual(draw(e.looks[6],.35),draw({...e.looks[6],segments:20},.35),'mirror setting changes output');
@@ -33,7 +33,7 @@ assert.equal(c.looks.filter(l=>l.kind!=='media').length,123);
 const defaults=id=>Object.fromEntries(c.byId.get(id).controls.map(x=>[x.label,x.value]));
 assert.deepEqual(defaults('catalog-bottom-glow'),{Height:35,Softness:60,Breathe:30,Sway:20,Edge:0});
 assert.deepEqual(defaults('catalog-hidden-light'),{Panel:70,Spill:40,Roundness:20});
-for(const l of [...c.looks,...require('../assets/radiance.js').looks].filter(l=>l.kind!=='media')){
+for(const l of [...c.looks,...require('../assets/radiance.js').looks,...require('../assets/weather.js').looks].filter(l=>l.kind!=='media')){
  for(const control of l.controls){
   const calls=v=>draw({...l,lookSettings:{[control.key]:v}},.37,320,180);
   assert.notDeepEqual(calls(0),calls(control.options?control.options.length-1:100),l.name+' responds to '+control.label);
@@ -71,4 +71,4 @@ for(const effect of tx.effects){
  }
  assert.equal(tx.settings(effect,{blend:'unknown'}).blend,'auto');
 }
-console.log('192 options; visual controls, loop seams and stackable finishes; title, mirror counts, framing and local video trim.');
+console.log('198 options; visual controls, loop seams and stackable finishes; title, mirror counts, framing and local video trim.');

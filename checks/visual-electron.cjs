@@ -43,7 +43,7 @@ app.whenReady().then(async()=>{
  if(sheetPath)fs.writeFileSync(sheetPath,Buffer.from(r.sheet.split(',')[1],'base64'));
  delete r.sheet;if(reportPath)fs.writeFileSync(reportPath,JSON.stringify(r,null,2));
  console.log(JSON.stringify(r));
- if(r.total!==192||r.results.some(l=>!l.ok))throw Error('Visual checks failed');
+ if(r.total!==198||r.results.some(l=>!l.ok))throw Error('Visual checks failed');
  if(exportPath){
  const v=await win.webContents.executeJavaScript(`(async()=>{
   const set=(id,v)=>{const x=document.getElementById(id);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}));};

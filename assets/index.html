@@ -3,18 +3,19 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sanctuary Motion | Worship backdrop studio</title>
 <meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
-<link rel="stylesheet" href="studio.css?v=12-radiance">
-<link rel="stylesheet" href="workspace.css?v=12-radiance">
-<script defer src="looks.js?v=12-radiance"></script>
-<script defer src="catalog-data.js?v=12-radiance"></script>
-<script defer src="catalog.js?v=12-radiance"></script>
-<script defer src="texture.js?v=12-radiance"></script>
-<script defer src="worship.js?v=12-radiance"></script>
+<link rel="stylesheet" href="studio.css?v=13-weather">
+<link rel="stylesheet" href="workspace.css?v=13-weather">
+<script defer src="looks.js?v=13-weather"></script>
+<script defer src="catalog-data.js?v=13-weather"></script>
+<script defer src="catalog.js?v=13-weather"></script>
+<script defer src="texture.js?v=13-weather"></script>
+<script defer src="worship.js?v=13-weather"></script>
 <script defer src="radiance.js"></script>
-<script defer src="engine.js?v=12-radiance"></script>
-<script defer src="mp4.js?v=12-radiance"></script>
-<script defer src="motion.js?v=12-radiance"></script>
-<script defer src="studio.js?v=12-radiance"></script></head>
+<script defer src="weather.js"></script>
+<script defer src="engine.js?v=13-weather"></script>
+<script defer src="mp4.js?v=13-weather"></script>
+<script defer src="motion.js?v=13-weather"></script>
+<script defer src="studio.js?v=13-weather"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
@@ -43,6 +44,7 @@
 <div class="panelTitle inspectorHeader"><div><h2 id="controlsTitle">Inspector</h2><p id="activeLookTools" class="lookDetail"></p></div><button class="closeDock" type="button" id="closeSettings" aria-label="Hide settings panel">×</button></div>
 <div class="inspectorTabs" role="tablist" aria-label="Settings tabs"><button type="button" id="settings-tab-look" role="tab" aria-controls="settings-look" aria-selected="true" tabindex="0" data-tab="look">Design</button><button type="button" id="settings-tab-motion" role="tab" aria-controls="settings-motion" aria-selected="false" tabindex="-1" data-tab="motion">Motion</button><button type="button" id="settings-tab-color" role="tab" aria-controls="settings-color" aria-selected="false" tabindex="-1" data-tab="color">Color</button><button type="button" id="settings-tab-layers" role="tab" aria-controls="settings-layers" aria-selected="false" tabindex="-1" data-tab="layers">Layers</button><button type="button" id="settings-tab-output" role="tab" aria-controls="settings-output" aria-selected="false" tabindex="-1" data-tab="output">Export</button></div>
 <div class="inspectorPage" role="tabpanel" id="settings-look" aria-labelledby="settings-tab-look" tabindex="0">
+<label class="check" id="remasterRow"><input type="checkbox" id="remaster" checked> Enhanced lighting &amp; detail</label>
 <details class="effects lookSettings" id="lookSettingsPanel" open><summary id="lookSettingsTitle">Look settings</summary>
 <p id="lookSettingsHint"></p><div id="lookParamControls"></div>
 <div id="mediaControls" hidden>

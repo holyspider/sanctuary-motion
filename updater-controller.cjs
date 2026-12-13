@@ -1,7 +1,7 @@
 'use strict';
 const {validateUpdate} = require('./updater-security.cjs');
 
-function createUpdateController({backend, platform, notify = () => {}, confirm = async () => false, onChanged = () => {}, schedule = setTimeout}) {
+function createUpdateController({backend, platform, onAvailable,  notify = () => {}, confirm = async () => false, onChanged = () => {}, schedule = setTimeout}) {
  let state = backend ? 'idle' : 'disabled';
  let version = '';
  let pendingInstall = false;
@@ -44,7 +44,8 @@ function createUpdateController({backend, platform, notify = () => {}, confirm =
     if (!validateUpdate(result.updateInfo,platform)) { fail(); return; }
     version = result.updateInfo.version;
     move('available');
-    if (interactive) notify(`Version ${version} is available`, 'Choose Download Update in the Updates menu when you’re ready.');
+    if (onAvailable) void onAvailable(version,interactive);
+    else if (interactive) notify(`Version ${version} is available`, 'Choose Download Update in the Updates menu when you’re ready.');
    } else {
     version = '';
     move('idle');

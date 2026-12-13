@@ -1,4 +1,4 @@
-# Sanctuary Motion 1.2.0
+# Sanctuary Motion 1.3.0
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
 
@@ -6,9 +6,21 @@ Sanctuary Motion makes seamless, customizable video backgrounds for church scree
 
 Extract the project and open **assets/index.html** in a recent desktop browser. No installation or sign-in is required. The desktop build instructions are below.
 
-## What's new in 1.2
+## What's new in 1.3
 
-Choose **Radiance** in the library to see **Prism Tide**, **Ink Splash**, **City Bokeh**, **Coral Summit**, **Glass Choir**, **Wild Blossom**, **Solar Crown**, and **Polar Veil**. Each design has its own controls. The library has 191 generated designs and a local video option.
+The Weather collection adds Rainy Window, Winter Pines, Valley Fog, Rain on the Lake, Sunlit Clouds and Mountain Storm. The library now includes 197 generated backgrounds and one local video option. In Design, turn off **Enhanced lighting & detail** to use the older rendering across the existing collections.
+
+### Desktop update notices
+
+Install 1.3 manually once. Packaged preview builds check the public GitHub repository at startup and every six hours. **Updates → Check for Updates** checks immediately. Automatic notices wait for the studio to be in focus and out of fullscreen, with no export running. Dismissing a version silences its automatic prompt for this session.
+
+Preview builds link to stable GitHub releases or newer successful main-branch desktop previews with an unexpired installer for your platform. GitHub may require sign-in for preview downloads. They never launch an installer. Browser-only sessions have no updater. Signed builds retain the verified release channel and require confirmation before installation.
+
+For a new preview, bump the package and lockfile versions, workflow run name and DMG filename together. For a stable release, use a version tag such as `v1.4.0`. GitHub checks send normal network request metadata to GitHub. No footage, artwork or settings are sent.
+
+## Radiance collection
+
+Choose **Radiance** in the library to see **Prism Tide**, **Ink Splash**, **City Bokeh**, **Coral Summit**, **Glass Choir**, **Wild Blossom**, **Solar Crown**, and **Polar Veil**. Each design has its own controls. 
 
 - Use the heart next to the preview to save a favorite on this device. Choose **Favorites** in the library to see your collection.
 - Search names and descriptions within a category. Press **/** outside a control to search or **Space** to play and pause.
@@ -33,14 +45,14 @@ npm run test:desktop
 node --test checks/looks.test.cjs checks/motion.test.cjs
 ```
 
-Run `npm run package:mac` on a Mac or `npm run package:win` on Windows to create an unsigned test build in `test-build/`. This build is for local QA, not public distribution. It has no update server and cannot install updates.
+Run `npm run package:mac` on a Mac or `npm run package:win` on Windows to create an unsigned test build in `test-build/`. This build is for local QA, not public distribution. It can notify you about GitHub downloads. It cannot install updates itself.
 
 ## Set up public updates
 
 1. The public downloads repository is [holyspider/sanctuary-motion](https://github.com/holyspider/sanctuary-motion). This repository contains the source. Keep all signing keys and credentials private. App users do not need GitHub accounts.
 2. Build on each target OS. Set `SANCTUARY_RELEASE=1`. The official destination is `holyspider/sanctuary-motion`; only set `SANCTUARY_RELEASE_REPO=owner/repo` when you intentionally build against a separate test feed. On Mac, use the existing Developer ID Application identity for team `897GMELW8R`, set `CSC_NAME`, and use a supported electron-builder notarization credential path. On Windows, set up a trusted Authenticode signing certificate or supported signing service, and set `SANCTUARY_WINDOWS_PUBLISHER` to the full subject of the signing certificate. Do not put credentials in the app or release repo.
 3. Run `npm run package:mac` for Apple silicon macOS 13+ or `npm run package:win` for Windows x64. These commands save artifacts into `release/`; they do **not** upload anything. Verify the application signer, the macOS notarization ticket, and every updater manifest before publishing. Use a separate test feed to check an actual upgrade to a higher version on each supported operating system.
-4. Create a GitHub Release whose tag matches the app version (for example `v1.2.0`). Add the Mac DMG, Mac ZIP and `latest-mac.yml`; add the Windows Setup EXE and `latest.yml`; include matching blockmaps if the build generated them. Publish only the signed builds that passed their checks. Keep asset names exactly as referenced by the manifests. A GitHub draft release is not an update feed.
+4. Create a GitHub Release whose tag matches the app version (for example `v1.3.0`). Add the Mac DMG, Mac ZIP and `latest-mac.yml`; add the Windows Setup EXE and `latest.yml`; include matching blockmaps if the build generated them. Publish only the signed builds that passed their checks. Keep asset names exactly as referenced by the manifests. A GitHub draft release is not an update feed.
 5. Existing 1.0.x installations need one manual upgrade. After that, the **Updates** menu can check, download, and install a newer release. Checking can happen in the background, but downloading needs a click and restarting always needs confirmation. On Windows, the old Sunday Motion installer may appear separately in Installed apps; remove it only after verifying the new install and your settings.
 
 [Create a GitHub repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository) · [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Electron Builder updates](https://www.electron.build/docs/features/auto-update/)

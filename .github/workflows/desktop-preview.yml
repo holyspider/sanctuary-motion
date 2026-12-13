@@ -1,0 +1,53 @@
+name: Desktop preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/desktop-preview.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node --test "checks/*.test.cjs"
+      - if: runner.os == 'Windows'
+        run: npm run package:win
+      - if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -eu
+          for arch in arm64 x64; do
+            npx --no-install electron-builder --config desktop-builder.cjs --mac --"$arch" --dir --publish never -c.directories.output="out-$arch"
+            app=$(find "out-$arch" -name 'Sanctuary Motion.app' -prune -print -quit)
+            test -d "$app"
+            stage="image-$arch"
+            mkdir -p "$stage" test-build
+            mv "$app" "$stage/"
+            app="$stage/Sanctuary Motion.app"
+            codesign --force --deep --sign - "$app"
+            codesign --verify --deep --strict "$app"
+            lipo -verify_arch "$arch" "$app/Contents/MacOS/Sanctuary Motion"
+            ln -s /Applications "$stage/Applications"
+            dmg="test-build/Sanctuary-Motion-1.2.0-mac-$arch.dmg"
+            hdiutil create -volname 'Sanctuary Motion' -srcfolder "$stage" -format UDZO "$dmg"
+            hdiutil verify "$dmg"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            test-build/*.exe
+            test-build/*.dmg

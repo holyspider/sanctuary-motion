@@ -20,6 +20,13 @@ const Weather=(()=>{
   n=Math.imul(n^(n>>>16),0x846ca68b);
   return ((n^(n>>>16))>>>0)/4294967296;
  }
+ // Distribute fractional speeds across the population, never across time.
+ // Each particle travels an integer number of spans with a constant derivative.
+ function fall(flow,rate,i,passes,seed){
+  const count=Math.max(1,Math.floor(rate*passes+random(i+46177)));
+  const u=seed+flow*count;
+  return u-Math.floor(u);
+ }
  const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
  const blend=(a,b,v)=>a.map((x,i)=>Math.round(x+(b[i]-x)*v));
  function render(ctx,w,h,t,c,a,l,U,options,arrange){
@@ -112,7 +119,7 @@ const Weather=(()=>{
      ctx.fillStyle=rgba(c,light*.22*R(i+1400));ctx.fillRect(x,y,w*(.01+.073*R(i+1300)),q*.0018);
     }
     for(let i=0;i<12+Math.round(d*86);i++){
-     const u=(p*4+R(i))%1,x=w*R(i+98),v=R(i+207),y=h*(.58+.42*v);
+     const u=U.fall(i,4,R(i)),x=w*R(i+98),v=R(i+207),y=h*(.58+.42*v);
      for(let j=0;j<3;j++){
       const r=q*(.018+.11*z)*(.4+v)*Math.max(0,u-j*.099);
       ctx.strokeStyle=rgba(c,light*(1-u)**2*.76);
@@ -126,7 +133,7 @@ const Weather=(()=>{
   if(storm||pond){
    ctx.beginPath();
    for(let i=0;i<Math.round(960*(pond?f:d));i++){
-    const y=((R(i+987)+p*(5+i%4))%1)*1.42-.21;
+    const y=U.fall(i,5+i%4,R(i+987))*1.42-.21;
     const wind=pond?.042:f*.5,x=w*(R(i)*1.6-.6+y*wind),length=q*(.01+R(i+109)*.11*(pond?.3:z));
     ctx.moveTo(x,y*h);ctx.lineTo(x+length*wind*w/h,y*h+length);
    }
@@ -134,14 +141,14 @@ const Weather=(()=>{
   }
   ctx.restore();
  }
- function drops(ctx,w,h,p,c,b,a,d,z,f,{rgba}){
+ function drops(ctx,w,h,p,c,b,a,d,z,f,{rgba,fall,size=1,bias=0}){
   const q=Math.min(w,h),R=random;
   ctx.save();ctx.globalCompositeOperation='source-over';
   for(let i=0;i<100+Math.round(760*d);i++){
-   const moving=i%19===0,u=(p*(1+i%2)+R(i+3221))%1;
-   const v=moving?-.5+u*1.81+.02*sin(12*tau*u)/2:R(i+6221);
+   const moving=i%19===0,u=fall(i,1+i%2,R(i+3221)+bias);
+   const v=moving?-.5+u*1.81:R(i+6221);
    const x=w*R(i+7000)+q*(moving?.004*sin(26*v+i)+.006*cos(11*v):0),y=h*v;
-   const r=q*(.00094+(.004+.013*z)*(moving?.76:R(i+127)**5))*(1+.08*sin(tau*p+i));
+   const r=size*q*(.00094+(.004+.013*z)*(moving?.76:R(i+127)**5))*(1+.08*sin(tau*p+i));
    const color=R(i+36)>.6?b:c;
    if(r<q*.0024){
     ctx.fillStyle=rgba([0,8,19],a*.66);ctx.fillRect(x,y,r*1.6,r*2);
@@ -165,16 +172,16 @@ const Weather=(()=>{
   }
   ctx.restore();
  }
- function flakes(ctx,w,h,t,c,a,d,z,f,{rgba,glow}){
+ function flakes(ctx,w,h,t,c,a,d,z,f,{rgba,glow,fall,size=1,bias=0}){
   for(let i=0;i<60+Math.round(850*d);i++){
-   const u=random(i),v=(random(i+3102)+t/tau*(1+Math.floor(3*u)))%1;
+   const u=random(i),v=fall(i,1+Math.floor(3*u),random(i+3102)+bias);
    const x=w*(1.5*random(i+1891)-.25+f*(.25*(v-.5)+.05*cos(t+i)+.024*sin(t*3+i)));
-   const y=h*(v*1.26-.13),r=Math.min(w,h)*(.00068+(.002+.008*z)*u**5);
+   const y=h*(v*1.26-.13),r=size*Math.min(w,h)*(.00068+(.002+.008*z)*u**5);
    const opacity=a*(.32+.67*u)*(.86+.14*sin(i+t*2));
    if(u>.89)glow(ctx,x,y,r*2.6,r*2.6,c,opacity*.9);
    else{ctx.fillStyle=rgba(c,opacity);ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();}
   }
  }
- return {category,looks,random,render,drops,flakes};
+ return {category,looks,random,fall,render,drops,flakes};
 })();
 if(typeof module!=='undefined')module.exports=Weather;

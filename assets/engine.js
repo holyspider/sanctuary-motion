@@ -35,7 +35,8 @@ const Engine=(()=>{
  function draw(ctx,w,h,phase,conf,patternOnly=false){
  const enhanced=conf.remaster!==false&&conf.kind!=='media'&&conf.kind!=='weather';
  const rand=enhanced?weather.random:classicRand;
- const U={glow,rgba,rand};
+ const flow=conf.flow??(phase-Math.floor(phase)), rate=conf.fallRate??1;
+ const U={glow,rgba,rand,flow,fall:(i,passes,seed)=>weather.fall(flow,rate,i,passes,seed)};
  const t=(phase-Math.floor(phase))*TAU,c=hex(conf.accent),q=Math.min(w,h),b=hex(conf.bg);
  let a=conf.strength/100;
  if(!patternOnly){
@@ -84,11 +85,19 @@ const Engine=(()=>{
  if(conf.kind&&conf.kind!=='media')drawKind(ctx,c,a,conf);
  const legacy=!conf.kind;
  if(legacy&&conf.lookSettings){
-   const {v0,v1,v2,v3,layout,segments}=catalog.options(conf,t), rawScale=.55+.90*v0;
+   const falling=conf.id==='rain-on-glass'||conf.id==='snowfall';
+   const {v0,v1,v2,v3,layout,segments}=catalog.options(falling?{...conf,lookSettings:{...conf.lookSettings,auto:false}}:conf,t), rawScale=.55+.90*v0;
    // Eliminate subpixel matrix changes at a floating-point identity.
    const scale=Math.abs(rawScale-1)<1e-5?1:rawScale;
-   ctx.translate((1-scale)*w/2+w*.17*v3*Math.sin(t),(1-scale)*h/2+(v1-.5)*h*.65);
-   ctx.scale(scale,scale);catalog.arrange(ctx,w,h,layout);a=Math.min(1,a*v2/.75);
+   if(falling){
+    // Keep the recycle boundary outside the viewport even at small scene scales.
+    U.size=scale;U.bias=(v1-.5)*.65;
+    ctx.translate(w*.17*v3*Math.sin(t),0);
+   }else{
+    ctx.translate((1-scale)*w/2+w*.17*v3*Math.sin(t),(1-scale)*h/2+(v1-.5)*h*.65);
+    ctx.scale(scale,scale);
+   }
+   catalog.arrange(ctx,w,h,falling?layout&1:layout);a=Math.min(1,a*v2/.75);
    if(segments)conf={...conf,segments:catalog.mirrorSegments[segments]};
  }
  if(conf.id==='ember'||conf.id==='aurora'){
@@ -135,13 +144,13 @@ const Engine=(()=>{
   weather.drops(ctx,w,h,t/TAU,c,[255,181,105],a,.36,.44,.72,U);
  }else if(enhanced&&conf.id==='snowfall'){
   weather.flakes(ctx,w,h,t,c,a,.56,.48,.54,U);
- }else if(conf.style)extras.render(ctx,w,h,t,c,a,conf,{glow,rgba,rand});
+ }else if(conf.style)extras.render(ctx,w,h,t,c,a,conf,U);
  if(legacy&&!conf.style&&conf.id!=='stars')for(let j=0;j<36;j++){const f=j*6, p=rand(f+3)*TAU, x=w*(rand(f)+.024*Math.sin(t+p)),y=h*(rand(f+1)+.023*Math.cos(t+p)),sz=(q*.00075+q*.002*rand(f+2)**3);ctx.fillStyle=rgba(c,a*(.05+rand(f+4)*.22)*(.72+.28*Math.cos(t+p)));ctx.beginPath();ctx.arc(x,y,Math.max(.45,sz),0,TAU);ctx.fill();}
  ctx.restore();
  if(patternOnly)return;
  for(const f of conf.finishes||[]){
    const look=byId.get(f.id);if(!look||look.kind==='media'||f.mix<=0)continue;
-   const buf=finishTarget(ctx,w,h),color=hex(f.accent||look.accent),settings={...look,overlay:true,remaster:conf.remaster,accent:f.accent||look.accent,second:f.second||look.second,customSecond:!!f.second&&f.second!==look.second,lookSettings:f.params};
+   const buf=finishTarget(ctx,w,h),color=hex(f.accent||look.accent),settings={...look,flow,fallRate:rate,overlay:true,remaster:conf.remaster,accent:f.accent||look.accent,second:f.second||look.second,customSecond:!!f.second&&f.second!==look.second,lookSettings:f.params};
    const pattern=dst=>{if(look.kind)drawKind(dst,color,.84,settings);
     else draw(dst,w,h,phase,{...settings,accent:f.accent||look.accent,strength:84},true);
    };

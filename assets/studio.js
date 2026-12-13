@@ -25,12 +25,13 @@ const lookState={}, appearanceState={};
 const appearanceKeys=['bg','accent','second','strength','segments'];
 function saveAppearance(){const l=assets[selected];appearanceState[l.id]=Object.fromEntries(appearanceKeys.map(k=>[k,$(k).value]));}
 function restoreAppearance(l){const v=appearanceState[l.id]||{};for(const k of appearanceKeys)$(k).value=v[k]??(k==='segments'?'0':k==='second'?l.second||'#8287f4':l[k]);} let finishes=[], clipURL='', clipLoaded=false;
+const clipHead=document.createElement('video');clipHead.muted=true;clipHead.playsInline=true;clipHead.preload='auto';
 const clipElement=document.createElement('video');clipElement.muted=true;clipElement.playsInline=true;clipElement.preload='auto';
 let settings, mediaQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const status=text=>{$('status').textContent=text;};
 const pause=(ms)=>new Promise(r=>setTimeout(r,ms));
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
-const snapshot=()=>({remaster:$('remaster').checked,...assets[selected],lookSettings:{...lookState[assets[selected].id]},finishes:finishes.map(f=>({...f,params:{...f.params}})),clip:assets[selected].kind==='media'&&clipLoaded?{video:clipElement,fit:$('clipFit').value,reverse:$('clipReverse').checked,start:+$('trimStart').value,end:+$('trimEnd').value}:null,bg:$('bg').value,accent:$('accent').value,second:assets[selected].second?$('second').value:undefined,customSecond:!!assets[selected].second&&$('second').value!==assets[selected].second,strength:+$('strength').value,shade:+$('shade').value,seconds:+$('seconds').value,segments:+$('segments').value,titleOn:$('titleOn').checked,title:$('titleText').value,titleSub:$('titleSub').value,titlePos:$('titlePos').value,titleStyle:$('titleStyle').value,titleSize:+$('titleSize').value,titleColor:$('titleColor').value,fps:+$('fps').value,quality:$('quality').value,ease:$('ease').value,...Object.fromEntries(rangeIds.map(id=>[id,+$(id).value])),fx:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,o.on?o.amount:0])),fxParams:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,{...o.params}]))});
+const snapshot=()=>({remaster:$('remaster').checked,...assets[selected],lookSettings:{...lookState[assets[selected].id]},finishes:finishes.map(f=>({...f,params:{...f.params}})),clip:assets[selected].kind==='media'&&clipLoaded?{video:clipElement,head:clipHead,fit:$('clipFit').value,reverse:$('clipReverse').checked,start:+$('trimStart').value,end:+$('trimEnd').value}:null,bg:$('bg').value,accent:$('accent').value,second:assets[selected].second?$('second').value:undefined,customSecond:!!assets[selected].second&&$('second').value!==assets[selected].second,strength:+$('strength').value,shade:+$('shade').value,seconds:+$('seconds').value,segments:+$('segments').value,titleOn:$('titleOn').checked,title:$('titleText').value,titleSub:$('titleSub').value,titlePos:$('titlePos').value,titleStyle:$('titleStyle').value,titleSize:+$('titleSize').value,titleColor:$('titleColor').value,fps:+$('fps').value,quality:$('quality').value,ease:$('ease').value,...Object.fromEntries(rangeIds.map(id=>[id,+$(id).value])),fx:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,o.on?o.amount:0])),fxParams:Object.fromEntries(Object.entries(fx).map(([id,o])=>[id,{...o.params}]))});
 function getSize(){return $('size').value==='custom'?Engine.dimensions($('width').value,$('height').value):$('size').value.split(',').map(Number);}
 function paint(){syncTime();MotionStudio.paint(ctx,preview.width,preview.height,phase,settings);}
 function persist(){try{saveAppearance();let p={selected,selectedId:assets[selected].id,fx,lookState,appearanceState,finishes};for(const k of keys)p[k]=boolKey(k)?$(k).checked:$(k).value;localStorage.setItem('sunday-motion-v1',JSON.stringify(p));}catch{}}
@@ -38,9 +39,10 @@ function refresh(save=true){
  settings=snapshot();$('remasterRow').hidden=['weather','media'].includes(settings.kind);const [w,h]=getSize(),scale=Math.min(960/w,670/h,1),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
  if(preview.width!==cw)preview.width=cw;if(preview.height!==ch)preview.height=ch;
  $('secondField').hidden=!assets[selected].second;$('current').textContent=settings.name;$('lookDetail').textContent=settings.detail;$('mirrorRow').hidden=true;$('intValue').value=settings.strength+'%';$('dimValue').value=settings.shade+'%';
- const loop=MotionStudio.phasePlan(0,settings);
- $('loopStyleHint').textContent=loop.mode==='still'?'Still frame. Raise Speed and Movement to animate.':settings.kind==='media'?'The clip plays forward and back, so its ends don’t need to match.':loop.mode==='return'?'Eases back to the starting position. No fade at the join.':loop.cycles+' complete '+(loop.cycles===1?'cycle':'cycles')+' in the selected duration. No fade at the join.';
- $('formatTag').textContent=w+' × '+h+' • '+settings.seconds+(loop.mode==='still'?'s still':settings.kind==='media'?'s silent return loop':'s seamless loop');$('lyrics').hidden=!$('showText').checked;
+ const loop=MotionStudio.phasePlan(0,settings),falling=MotionStudio.steady(settings);
+ $('ease').disabled=busy||falling;
+ $('loopStyleHint').textContent=loop.mode==='still'?'Still frame. Raise Speed and Movement to animate.':falling?'Steady fall throughout the loop. Increase loop duration for a slower fall.':settings.kind==='media'?'The last 12% overlaps the beginning. Playback keeps the same direction.':loop.cycles+' complete '+(loop.cycles===1?'cycle':'cycles')+' in the selected duration. No fade at the join.';
+ $('formatTag').textContent=w+' × '+h+' • '+settings.seconds+(loop.mode==='still'?'s still':settings.kind==='media'?'s silent loop':'s seamless loop');$('lyrics').hidden=!$('showText').checked;
  $('titleField').hidden=!$('titleOn').checked;$('titleCount').textContent=$('titleOn').checked&&$('titleText').value.trim()?'On':'Off';
  $('effectsCount').textContent=Object.values(fx).filter(x=>x.on).length+' on';
  for(const id of rangeIds){const v=+$(id).value;$(id+'Value').value=id==='stopMotion'?(v?v+' fps':'Off'):id==='hue'?v+'°':id.startsWith('shift')?(v?v+'%':'Center'):v+'%';}
@@ -231,7 +233,7 @@ function download(blob,name){const u=URL.createObjectURL(blob),a=document.create
 function makeCanvas([w,h]){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function progress(p){$('progress').value=Math.min(1,p);}
 const testCancel=()=>{if(stopSignal)throw new DOMException('Export cancelled','AbortError');};
-function setBusy(v){busy=v;lastTime=0;for(const k of [...keys,'seek','play','originalColors','video','still','clearFx','palette','resetMotion','resetColor','localVideo','resetLookSettings','finishSearch','finishSelect','addFinish'])$(k).disabled=v;for(const e of document.querySelectorAll('#lookParamControls input,#lookParamControls select,#finishLayers input,#finishLayers select,#finishLayers button'))e.disabled=v||e.dataset.boundary==='true';for(const e of document.querySelectorAll('#looks button,#swatches button'))e.disabled=v;for(const e of $('effectControls').querySelectorAll('[data-setting]'))e.disabled=v;$('progress').hidden=!v;$('cancel').hidden=!v;}
+function setBusy(v){busy=v;lastTime=0;for(const k of [...keys,'seek','play','originalColors','video','still','clearFx','palette','resetMotion','resetColor','localVideo','resetLookSettings','finishSearch','finishSelect','addFinish'])$(k).disabled=v;for(const e of document.querySelectorAll('#lookParamControls input,#lookParamControls select,#finishLayers input,#finishLayers select,#finishLayers button'))e.disabled=v||e.dataset.boundary==='true';for(const e of document.querySelectorAll('#looks button,#swatches button'))e.disabled=v;for(const e of $('effectControls').querySelectorAll('[data-setting]'))e.disabled=v;$('ease').disabled=v||MotionStudio.steady(settings);$('progress').hidden=!v;$('cancel').hidden=!v;}
 $('cancel').onclick=()=>{stopSignal=true;status('Cancelling export…');};
 $('still').onclick=()=>{
  const s=snapshot(),size=getSize(),canvas=makeCanvas(size),[w,h]=size;
@@ -353,16 +355,23 @@ $('addFinish').onclick=()=>{
  const l=finishById.get($('finishSelect').value);if(!l||l.kind==='media'||finishes.length>=6)return;
  const opened=[...$('finishLayers').children].flatMap((x,j)=>x.open?[finishes[j]]:[]);finishes.push({id:l.id,mix:65,blend:'screen',accent:l.accent,second:l.second,params:{}});buildFinishes(finishes.length-1,opened);refresh();
 };
-function clipPosition(s,p){
- const f=MotionStudio.phasePlan(p,s).clipPhase;
- return CatalogStudio.clipTime(s.clip.video.duration,s.clip.start,s.clip.end,f,s.clip.reverse);
+function clipTargets(s,p){
+ const frames=MotionStudio.clipFrames(MotionStudio.phasePlan(p,s).clipPhase);
+ const clip=s.clip;
+ clip.blend=frames.blend;
+ const at=position=>CatalogStudio.clipTime(clip.video.duration,clip.start,clip.end,position,clip.reverse);
+ return [[clip.video,at(frames.primary)],[clip.head,at(frames.head)]];
 }
 function seekPreview(){
- const s=settings;if(busy||!s?.clip||clipElement.seeking)return;
- const t=clipPosition(s,phase);if(Math.abs(t-clipElement.currentTime)>.022)clipElement.currentTime=t;
+ const s=settings;if(busy||!s?.clip)return;
+ for(const [v,t] of clipTargets(s,phase)){
+  if(v.readyState>=1&&!v.seeking&&Math.abs(t-v.currentTime)>.014)v.currentTime=t;
+ }
 }
 async function advanceClip(s,p){
- const v=s.clip.video,t=clipPosition(s,p);
+ await Promise.all(clipTargets(s,p).map(([v,t])=>seekDecoder(v,t)));
+}
+async function seekDecoder(v,t){
  if(!v.seeking&&Math.abs(t-v.currentTime)<.002)return;
  await new Promise((resolve,reject)=>{
   let timeout;
@@ -373,16 +382,16 @@ async function advanceClip(s,p){
   try{v.currentTime=t;}catch{fail();}
  });
 }
-clipElement.onseeked=()=>{if(!busy&&settings?.clip){if(!playing)seekPreview();paint();}};
+clipHead.onseeked=clipElement.onseeked=()=>{if(!busy&&settings?.clip){if(!playing)seekPreview();paint();}};
 clipElement.onloadeddata=()=>{
  if(!Number.isFinite(clipElement.duration)||clipElement.duration<=0){clipElement.onerror();return;}
  clipLoaded=true;$('clipName').textContent=$('localVideo').files[0]?.name+' · '+clipElement.duration.toFixed(1)+' s · silent';
- $('seconds').value=Math.max(3,Math.min(60,Math.round(clipElement.duration*2)));$('trimStart').value=0;$('trimEnd').value=100;phase=0;refresh();seekPreview();
+ $('seconds').value=Math.max(3,Math.min(60,Math.round(clipElement.duration*.88)));$('trimStart').value=0;$('trimEnd').value=100;phase=0;refresh();seekPreview();
 };
-clipElement.onerror=()=>{clipLoaded=false;$('clipName').textContent='Could not read this video. Try an MP4 or WebM your browser supports.';$('localVideo').value='';refresh();};
+clipHead.onerror=clipElement.onerror=()=>{clipLoaded=false;$('clipName').textContent='Could not read this video. Try an MP4 or WebM your browser supports.';$('localVideo').value='';refresh();};
 $('localVideo').onchange=()=>{
  const file=$('localVideo').files[0];if(!file)return;clipLoaded=false;if(clipURL)URL.revokeObjectURL(clipURL);
- clipURL=URL.createObjectURL(file);$('clipName').textContent='Reading local video…';clipElement.src=clipURL;clipElement.load();refresh();
+ clipURL=URL.createObjectURL(file);$('clipName').textContent='Reading local video…';clipHead.src=clipURL;clipHead.load();clipElement.src=clipURL;clipElement.load();refresh();
 };
 for(const key of ['trimStart','trimEnd','clipFit','clipReverse'])$(key).addEventListener('input',()=>{
  if(+$('trimStart').value>=+$('trimEnd').value){

@@ -2,10 +2,15 @@
 const MotionStudio=(()=>{
 const tau=2*Math.PI, frac=x=>x-Math.floor(x);
 const clamp=(n,l,h,d)=>Number.isFinite(+n)?Math.max(l,Math.min(h,+n)):d;
-const turn=x=>(1-Math.cos(tau*x))/2;
+const precipitation=new Set(['weather-window','weather-pines','weather-pond','weather-squall',
+ 'rain-on-glass','rain-on-water','snowfall','catalog-embers-snow','catalog-gold-leaf-snow',
+ 'catalog-snow-glint','catalog-window-snow','catalog-halftone-snow']);
+function steady(opts){
+ return precipitation.has(opts.id)||opts.finishes?.some(f=>f.mix>0&&precipitation.has(f.id))||false;
+}
 const ranges={
- speed:{start:100,max:300,min:0,label:'Speed',tip:'Faster speeds fit more whole cycles into the selected duration. Very slow speeds ease back to the start instead of fading.'},
- movement:{start:100,max:100,min:0,label:'Movement',tip:'Reduce travel for subtler motion. Reduced motion eases back to its starting position; 0% holds a still frame.'},
+ speed:{start:100,max:300,min:0,label:'Speed',tip:'Faster speeds fit more complete passes into the loop. Lengthen the loop for a slower fall.'},
+ movement:{start:100,max:100,min:0,label:'Movement',tip:'Reduce the rate of travel. Each falling particle completes at least one pass per loop. Set to 0% for a still.'},
  zoom:{start:100,max:240,min:65,label:'Scale',tip:'Zoom the backdrop in or out. The title stays in place.'},
  shiftX:{start:0,max:45,min:-45,label:'Horizontal shift',tip:'Move the backdrop left or right. Scale up if you want to hide the edges.'},
  shiftY:{start:0,max:45,min:-45,label:'Vertical shift',tip:'Move the backdrop up or down. Scale up if you want to hide the edges.'},
@@ -35,19 +40,25 @@ function phasePlan(phase,opts={}){
   const step=Math.min(holds-1,Math.floor(p*holds+1e-9));
   p=step/holds;
  }
- if(opts.ease==='soft')p-=.78*Math.sin(tau*p)/tau;
- else if(opts.ease==='hang')p-=.97*Math.sin(tau*p)/tau;
  const speed=clamp(opts.speed,0,300,100)/100,movement=clamp(opts.movement,0,100,100)/100;
- if(!speed||!movement)return {phase:0,clipPhase:0,mode:'still',cycles:0};
- const cycles=Math.max(1,Math.round(speed));
- // Only whole cycles close in a one-way loop. A smooth adjustment preserves
- // the requested rate around the join, and returns to it with matching slope.
- const cycle=cycles*p+(speed-cycles)*Math.sin(tau*p)/tau;
- const bounce=opts.ease==='sway'||speed<.65||movement<1;
- return {phase:bounce?turn(cycle)*Math.min(1,speed/cycles)*movement:cycle,
-  // Arbitrary footage does not have matching endpoints. Revisit the same
-  // frames in a smooth return rather than blending two unrelated frames.
-  clipPhase:turn(cycle)*movement,mode:bounce?'return':'continuous',cycles};
+ const rate=speed*movement;
+ if(!rate)return {phase:0,clipPhase:0,mode:'still',cycles:0,flow:0,rate:0};
+ const cycles=Math.max(1,Math.round(rate));
+ // Rain and snow use elapsed loop time, independent of the art's easing.
+ const flow=p, uniform=steady(opts);
+ if(!uniform){
+  if(opts.ease==='soft')p-=.78*Math.sin(tau*p)/tau;
+  else if(opts.ease==='hang')p-=.97*Math.sin(tau*p)/tau;
+ }
+ const cycle=cycles*p+(uniform?0:(rate-cycles)*Math.sin(tau*p)/tau);
+ return {phase:cycle,clipPhase:frac(cycle),mode:'continuous',cycles,flow,rate};
+}
+// Overlap a short piece of the head with the tail of non-looping local video.
+// Both decoders advance in the same direction. The next pass starts after the overlap.
+function clipFrames(phase){
+ const p=frac(phase), overlap=.12, primary=overlap+(1-overlap)*p;
+ const head=Math.max(0,primary-(1-overlap)), x=head/overlap;
+ return {primary,head,blend:x*x*(3-2*x)};
 }
 function encoding(w,h,fps,mode='high'){
  const perPixel={standard:3.3,high:6.2,max:10.2};
@@ -74,6 +85,7 @@ function paint(ctx,w,h,phase,opts){
  if(f.last!==opts||f.w!==w||f.h!==h){f.last=opts;f.w=w;f.h=h;f.withoutTitle={...opts,titleOn:false};}
  const o=f.withoutTitle, main=offscreen?getBuffer(f,'main',w,h).ctx:ctx;
  // Each frame samples one pose; no crossfades, ghost images or seam mattes.
+ o.flow=p.flow;o.fallRate=p.rate;
  Engine.draw(main,w,h,p.phase,o);
  if(offscreen){
    ctx.fillStyle=opts.bg;ctx.fillRect(0,0,w,h);
@@ -83,6 +95,6 @@ function paint(ctx,w,h,phase,opts){
  }
  if(opts.titleOn)Engine.banner(ctx,w,h,opts);
 }
-return {ranges,palettes,phasePlan,framing,encoding,paint};
+return {ranges,palettes,phasePlan,steady,clipFrames,framing,encoding,paint};
 })();
 if(typeof module!=='undefined')module.exports=MotionStudio;

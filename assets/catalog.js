@@ -74,6 +74,7 @@ const motifControls={
  slits:['Slit count','Slit width','Ink softness','Slit drift','Slit height'],
  riso:['Print density','Dot size','Ink opacity','Registration drift','Second-pass offset'],
 };
+const fallLayout={label:'Arrangement',key:'layout',value:0,options:['Original','Mirror left to right']};
 const layoutControl={label:'Arrangement',key:'layout',value:0,tip:'Flip or rotate the design without changing the framing or title.',options:['Original','Mirror left to right','Mirror top to bottom','Rotate half turn']};
 const tips={
  bottom:['How far the glow reaches inward.','How gradually the glow fades into the backdrop.','How much the glow brightens and dims.','How far the brightest point moves along the edge.','Which edge the glow starts at.'],
@@ -89,7 +90,7 @@ const looks=[media,...rows.flatMap(([category,block])=>block.trim().split('\n').
  const spec=(kind==='edge'?edgespec:specs[kind]), labels=motif==='hidden'?['Panel','Spill','Roundness']:((kind==='edge'?null:motifControls[motif])||spec.slice(0,5));
  const detail=motif==='hidden'?'A panel with light spilling out from behind it.':motif==='bottom'?'A soft glow that fades in from the bottom or another edge.':spec[5];
  return {id:idFor(name),name,category,kind,motif,tone,bg,accent,second,defaults,detail,strength:75,
-  controls:labels.map((label,i)=>({label,tip:(tips[motif]||[])[i]||('Adjust '+label.toLowerCase()+' for '+name+'.'),key:'v'+i,value:defaults[i],discrete:i===0&&!['edge','cross'].includes(kind)&&(kind!=='panel'||motif==='fins'),options:kind==='edge'&&i===4?edges:null})).concat(kind==='edge'||motif==='hidden'?[]:[layoutControl])};
+  controls:labels.map((label,i)=>({label,tip:(tips[motif]||[])[i]||('Adjust '+label.toLowerCase()+' for '+name+'.'),key:'v'+i,value:defaults[i],discrete:i===0&&!['edge','cross'].includes(kind)&&(kind!=='panel'||motif==='fins'),options:kind==='edge'&&i===4?edges:null})).concat(kind==='edge'||motif==='hidden'?[]:['snow','embers','window'].includes(motif)?[fallLayout]:[layoutControl])};
 }))];
 const byId=new Map(looks.map(o=>[o.id,o]));
 const blendModes={'screen':'Screen','lighter':'Add light','soft-light':'Soft light','source-over':'Normal','multiply':'Multiply'};
@@ -114,7 +115,7 @@ const legacyControls=[
 function controlsFor(l){
  if(l.controls)return l.controls;
  const labels=shapes[l.style]||(l.category==='Stars'?shapes.sky:l.category==='Nature'?shapes.weather:l.category==='Worship'?shapes.worship:shapes.ambient);
- return legacyControls.map((c,i)=>({...c,label:labels[i]})).concat(layoutControl,l.style==='prism'?[
+ return legacyControls.map((c,i)=>({...c,label:labels[i]})).concat(['rain-on-glass','snowfall'].includes(l.id)?fallLayout:layoutControl,l.style==='prism'?[
    {label:'Mirror segments',key:'segments',value:0,options:['Preset default','6','8','10','12','16','20','24']}
  ]:[]);
 }
@@ -236,7 +237,7 @@ function render(ctx,w,h,t,c,a,l,U){
   if(m==='deep'||m==='veil'||m==='midnight'||m==='embers')g(cx,cy,w*.65,h*.57,accent2,A*.40);
   for(let j=0;j<count;j++){const v=R(j*5), xx=curtain?((j%cols)+.5)/cols:v, yy=curtain?(Math.floor(j/cols)+.5)/rws:R(j*5+1);
    const pulse=(1-f*.73)+f*.73*(.5+.5*Math.sin(t*(j%3+1)+R(j*5+2)*tau));
-   const x=w*(xx+k*.05*Math.sin(p+j*.51)), y=h*(yy+k*(m==='wave'?.14:.047)*Math.sin(p+(j%cols)*.45+j*.035));
+   const x=w*(xx+k*.05*Math.sin(p+j*.51)), y=(m==='snow'||m==='embers')?h*(U.fall(j,1+j%3,yy)*1.62-.31):h*(yy+k*(m==='wave'?.14:.047)*Math.sin(p+(j%cols)*.45+j*.035));
    const r=Math.max(.5,q*(.0009+z*(leaf?.032:.011)*(.20+R(j*5+4)**2))),co=m==='embers'&&j%2?[226,231,253]:accentAt(j),alpha=A*pulse*(.20+.64*v);
    if(j%3===0)g(x,y,r*(2+b*4),r*(2+b*4),co,alpha*b*.36*clamp((b-.10)/.30));
    if(leaf){ctx.save();ctx.translate(x,y);ctx.rotate(j+k*2.8*Math.sin(p+j));path([[-r,0],[-r*.22,-r*.53],[r,-r*.23],[r*.45,r*.60]],rgba(co,alpha*.88));ctx.restore();}
@@ -331,6 +332,12 @@ function render(ctx,w,h,t,c,a,l,U){
   ctx.restore();break;
  }
  case 'frost':{
+  if(m==='window'){
+   for(let i=0;i<90;i++){
+    const px=w*(R(i)+.045*k*Math.sin(t+i)),py=h*(U.fall(i,1+i%2,R(i+283))*1.24-.12);
+    dot(px,py,q*(.001+.006*z*R(i+992)),rgba(c,A*(.19+.53*b)));
+   }
+  }
   const leaves=m==='fir',center=m==='kaleido', win=m==='window', count=center?6+2*Math.floor(d*3):n+3;
   for(let j=0;j<count;j++){
    const xx=center?cx:w*(j+.5)/count, yy=center?cy:(win&&j%2===0?h*.93:h*.03), angle=center?j/count*tau+f*.22*Math.sin(t):((j%2?-1:1)*(.29+k*.50)+(win&&j%2===0?-Math.PI/2:Math.PI/2)+f*.24*Math.sin(p+j));
@@ -344,7 +351,7 @@ function render(ctx,w,h,t,c,a,l,U){
  case 'print':{
   const steps=6+Math.round(d*31), xx=w/(steps-1), yy=h/(steps-1);
   for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){
-   const x=i*xx+f*xx*.58*Math.sin(t+j*.16), y=j*yy, dist=Math.hypot((x-cx)/w,(y-cy)/h);
+   const x=i*xx+f*xx*.58*Math.sin(t+j*.16), y=m==='snow'?h*(U.fall(i,1+i%2,(j+R(i))/steps)*1.8-.4):j*yy, dist=Math.hypot((x-cx)/w,(y-cy)/h);
    const on=m==='riso'?Math.max(0,1-Math.abs(dist-.28)*5):m==='snow'?R(i*7+j*71)*.88: m==='chalk'?Math.max(0,1-Math.abs(y/h-.59+x/w*.24)*2.2):.50+.50*Math.sin(i*.42+j*.31+f*2*Math.sin(t));
    const rad=q/(steps)*(z*.66+.10)*(.22+on*.82), col=accentAt(m==='two'?i%2:i+j);
    if(m==='slits'){ctx.fillStyle=rgba(col,A*on*(.87-b*.46));ctx.fillRect(x,y,rad*(.51+b*.52),(rad+yy*.2)*(1+k));}
@@ -388,7 +395,12 @@ const mixin=(t,amp)=>Math.sin(t)*amp;
 function renderMedia(ctx,w,h,config){
  const clip=config.clip;if(!clip?.video?.videoWidth||clip.video.readyState<2)return false;
  const v=clip.video,scale=(clip.fit==='contain'?Math.min:Math.max)(w/v.videoWidth,h/v.videoHeight),ww=v.videoWidth*scale,hh=v.videoHeight*scale;
- ctx.drawImage(v,(w-ww)/2,(h-hh)/2,ww,hh);return true;
+ ctx.drawImage(v,(w-ww)/2,(h-hh)/2,ww,hh);
+ if(clip.blend>0&&clip.head?.readyState>=2){
+  ctx.save();ctx.globalAlpha=clip.blend;
+  ctx.drawImage(clip.head,(w-ww)/2,(h-hh)/2,ww,hh);ctx.restore();
+ }
+ return true;
 }
 function clipTime(seconds,percentIn,percentOut,phase,reverse=false){
  if(!(seconds>0))return 0;

@@ -1,5 +1,5 @@
 name: Desktop preview
-run-name: Sanctuary Motion 1.3.0
+run-name: Sanctuary Motion 1.3.1
 on:
   workflow_dispatch:
   push:
@@ -41,7 +41,7 @@ jobs:
             codesign --verify --deep --strict "$app"
             lipo "$app/Contents/MacOS/Sanctuary Motion" -verify_arch "${arch/x64/x86_64}"
             ln -s /Applications "$stage/Applications"
-            dmg="test-build/Sanctuary-Motion-1.3.0-mac-$arch.dmg"
+            dmg="test-build/Sanctuary-Motion-1.3.1-mac-$arch.dmg"
             hdiutil create -volname 'Sanctuary Motion' -srcfolder "$stage" -format UDZO "$dmg"
             hdiutil verify "$dmg"
           done

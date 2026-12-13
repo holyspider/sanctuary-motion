@@ -145,7 +145,7 @@ function render(ctx,w,h,t,c,a,scene,U){
     const rain=v===0;radial(w*.37,h*.32,w*.60,h*.67,palette(c,v+1),.29);
     for(let j=0;j<(rain?99:112);j++){
      const f=j*7,sp=1+(j%2),p=rand(f+3)*TAU,x=w*(rand(f)+(rain?.034:.022)*Math.sin(t+p)),
-       y=h*(((rand(f+1)+t*sp/TAU)%1)*1.28-.14),sz=q*(.0009+(rain?.001:.006)*rand(f+2)**2);
+       y=h*(U.fall(j,sp,rand(f+1)+(U.bias||0))*1.34-.17),sz=(U.size||1)*q*(.0009+(rain?.001:.006)*rand(f+2)**2);
      if(rain){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-q*.015,y+q*(.019+rand(f+2)*.075));ctx.strokeStyle=rgba(c,a*(.04+rand(f+4)*.24));ctx.lineWidth=Math.max(.55,sz);ctx.stroke();}
      else{ctx.fillStyle=rgba(c,a*(.16+rand(f+4)*.62));ctx.beginPath();ctx.arc(x,y,Math.max(.48,sz),0,TAU);ctx.fill();if(j%7===0)radial(x,y,sz*4,sz*4,c,.23);}
     }

@@ -3,19 +3,19 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sanctuary Motion | Worship backdrop studio</title>
 <meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
-<link rel="stylesheet" href="studio.css?v=13-weather">
-<link rel="stylesheet" href="workspace.css?v=13-weather">
-<script defer src="looks.js?v=13-weather"></script>
-<script defer src="catalog-data.js?v=13-weather"></script>
-<script defer src="catalog.js?v=13-weather"></script>
-<script defer src="texture.js?v=13-weather"></script>
-<script defer src="worship.js?v=13-weather"></script>
+<link rel="stylesheet" href="studio.css?v=131-flow">
+<link rel="stylesheet" href="workspace.css?v=131-flow">
+<script defer src="looks.js?v=131-flow"></script>
+<script defer src="catalog-data.js?v=131-flow"></script>
+<script defer src="catalog.js?v=131-flow"></script>
+<script defer src="texture.js?v=131-flow"></script>
+<script defer src="worship.js?v=131-flow"></script>
 <script defer src="radiance.js"></script>
 <script defer src="weather.js"></script>
-<script defer src="engine.js?v=13-weather"></script>
-<script defer src="mp4.js?v=13-weather"></script>
-<script defer src="motion.js?v=13-weather"></script>
-<script defer src="studio.js?v=13-weather"></script></head>
+<script defer src="engine.js?v=131-flow"></script>
+<script defer src="mp4.js?v=131-flow"></script>
+<script defer src="motion.js?v=131-flow"></script>
+<script defer src="studio.js?v=131-flow"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
@@ -49,7 +49,7 @@
 <p id="lookSettingsHint"></p><div id="lookParamControls"></div>
 <div id="mediaControls" hidden>
 <label class="selectLabel">Local video file <input type="file" id="localVideo" accept="video/*"></label>
-<p id="clipName" class="controlTip" aria-live="polite">No video loaded. Playback is silent and loops forward and back without a fade.</p>
+<p id="clipName" class="controlTip" aria-live="polite">No video loaded. Silent video loops forward with a short overlap at the join.</p>
 <div class="advancedRanges"><label class="range">Trim start <output id="trimStartOut">0%</output><input id="trimStart" type="range" min="0" max="99" value="0"></label>
 <label class="range">Trim end <output id="trimEndOut">100%</output><input id="trimEnd" type="range" min="1" max="100" value="100"></label>
 <label class="selectLabel">Video fit <select id="clipFit"><option value="cover">Fill the screen (crop)</option><option value="contain">Fit whole video</option></select></label>
@@ -65,7 +65,7 @@
 <p class="controlTip" id="loopStyleHint">Motion continues through the loop point without a fade.</p>
 <div id="movementRanges" class="advancedRanges"></div>
 <label class="range" for="seconds">Loop duration <output id="secondsValue" for="seconds">10 s</output><input id="seconds" type="range" min="3" max="60" value="10" step="1"></label>
-<label class="selectLabel">Motion curve<select id="ease"><option value="linear">Steady</option><option value="soft">Ease through the middle</option><option value="hang">Linger, then drift</option><option value="sway">Forward and back</option></select></label>
+<label class="selectLabel">Motion curve<select id="ease"><option value="linear">Steady</option><option value="soft">Ease through the middle</option><option value="hang">Linger, then drift</option></select></label>
 <button id="resetMotion" class="plain" type="button">Reset motion</button>
 </details>
 </div>

@@ -1,6 +1,12 @@
-# Sanctuary Motion 1.3.0
+# Sanctuary Motion 1.3.1
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## Continuous weather loops
+
+Rain and snow travel downward at a constant rate across the loop boundary. Particles recycle offscreen on staggered paths. For a slower fall, increase the duration in Motion. Falling weather also keeps its direction as a finish. Set Speed or Movement to zero to hold a still.
+
+Generated scenes run forward without a crossfade. Local videos use a short overlap between the end and beginning of the trimmed clip. Reverse video changes the direction of the entire clip.
 
 ## Download the desktop app
 
@@ -46,7 +52,7 @@ Choose **Radiance** in the library to see **Prism Tide**, **Ink Splash**, **City
 
 Open **Worship Collection** to find 12 original designs, including **Rose Window**, **Silk Canopy**, **Living Pigment**, **Goldleaf Relief**, and **Quiet Psalm**. They were drawn in code from scratch. None of the footage, images, or packs from Church Motion Graphics, Motion Worship, or Sunday Screens are distributed here.
 
-Adjust the colors and the controls for the current look, then try **Texture Lab** to add a grain, paint, or signal texture. In **Export**, choose the **4K UHD** size for a 16:9 projector or stream. Codec and speed depend on the computer; use 1440p or 1080p if 4K encoding is not supported. User-imported video works differently from generated artwork: its cut or return method still matters.
+Adjust the colors and the controls for the current look, then try **Texture Lab** to add a grain, paint, or signal texture. In **Export**, choose the **4K UHD** size for a 16:9 projector or stream. Codec and speed depend on the computer; use 1440p or 1080p if 4K encoding is not supported. 
 
 ## Run or package a test build
 
@@ -66,7 +72,7 @@ Run `npm run package:mac` on a Mac or `npm run package:win` on Windows to create
 1. The public downloads repository is [holyspider/sanctuary-motion](https://github.com/holyspider/sanctuary-motion). This repository contains the source. Keep all signing keys and credentials private. App users do not need GitHub accounts.
 2. Build on each target OS. Set `SANCTUARY_RELEASE=1`. The official destination is `holyspider/sanctuary-motion`; only set `SANCTUARY_RELEASE_REPO=owner/repo` when you intentionally build against a separate test feed. On Mac, use the existing Developer ID Application identity for team `897GMELW8R`, set `CSC_NAME`, and use a supported electron-builder notarization credential path. On Windows, set up a trusted Authenticode signing certificate or supported signing service, and set `SANCTUARY_WINDOWS_PUBLISHER` to the full subject of the signing certificate. Do not put credentials in the app or release repo.
 3. Run `npm run package:mac` for Apple silicon macOS 13+ or `npm run package:win` for Windows x64. These commands save artifacts into `release/`; they do **not** upload anything. Verify the application signer, the macOS notarization ticket, and every updater manifest before publishing. Use a separate test feed to check an actual upgrade to a higher version on each supported operating system.
-4. Create a GitHub Release whose tag matches the app version (for example `v1.3.0`). Add the Mac DMG, Mac ZIP and `latest-mac.yml`; add the Windows Setup EXE and `latest.yml`; include matching blockmaps if the build generated them. Publish only the signed builds that passed their checks. Keep asset names exactly as referenced by the manifests. A GitHub draft release is not an update feed.
+4. Create a GitHub Release whose tag matches the app version (for example `v1.3.1`). Add the Mac DMG, Mac ZIP and `latest-mac.yml`; add the Windows Setup EXE and `latest.yml`; include matching blockmaps if the build generated them. Publish only the signed builds that passed their checks. Keep asset names exactly as referenced by the manifests. A GitHub draft release is not an update feed.
 5. Existing 1.0.x installations need one manual upgrade. After that, the **Updates** menu can check, download, and install a newer release. Checking can happen in the background, but downloading needs a click and restarting always needs confirmation. On Windows, the old Sunday Motion installer may appear separately in Installed apps; remove it only after verifying the new install and your settings.
 
 [Create a GitHub repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository) · [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Electron Builder updates](https://www.electron.build/docs/features/auto-update/)

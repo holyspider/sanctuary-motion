@@ -27,17 +27,17 @@ Generated scenes run forward without a crossfade. Local videos use a short overl
 
 ## Download the desktop app
 
-The [1.5.0 preview release](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.5.0) offers direct downloads without a GitHub account.
+The [1.5.1 preview release](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.5.1) offers direct downloads without a GitHub account.
 
-| Computer | Version 1.5.0 preview |
+| Computer | Version 1.5.1 preview |
 | --- | --- |
-| Windows x64 | [Windows Setup (.exe)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.0/Sanctuary-Motion-1.5.0-Windows-Setup.exe) |
-| Mac with Apple silicon (M-series) | [Mac Apple silicon (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.0/Sanctuary-Motion-1.5.0-mac-arm64.dmg) |
-| Mac with Intel processor | [Mac Intel (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.0/Sanctuary-Motion-1.5.0-mac-x64.dmg) |
+| Windows x64 | [Windows Setup (.exe)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.1/Sanctuary-Motion-1.5.1-Windows-Setup.exe) |
+| Mac with Apple silicon (M-series) | [Mac Apple silicon (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.1/Sanctuary-Motion-1.5.1-mac-arm64.dmg) |
+| Mac with Intel processor | [Mac Intel (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.1/Sanctuary-Motion-1.5.1-mac-x64.dmg) |
 
 The Windows test installer is unsigned and both macOS 13+ test builds are ad hoc signed and not Apple-notarized. Your computer may block installation. Preview builds don't automatically install updates. For the browser option, follow the instructions below.
 
-[Verify installer SHA-256 checksums](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.0/SHA256SUMS.txt) · [Older 1.4.0 preview artifacts](https://github.com/holyspider/sanctuary-motion/actions/runs/49065347084)
+[Verify installer SHA-256 checksums](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.5.1/SHA256SUMS.txt) · [Previous 1.5.0 preview](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.5.0)
 
 ## Start in the browser
 

@@ -4,10 +4,12 @@
 <title>Sanctuary Motion | Worship backdrop studio</title>
 <meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
 <link rel="stylesheet" href="studio.css?v=131-flow">
-<link rel="stylesheet" href="workspace.css?v=131-flow">
+<link rel="stylesheet" href="workspace.css?v=140">
 <script defer src="looks.js?v=131-flow"></script>
 <script defer src="catalog-data.js?v=131-flow"></script>
-<script defer src="catalog.js?v=131-flow"></script>
+<script defer src="pack-data.js?v=140"></script>
+<script defer src="pack-looks.js?v=140"></script>
+<script defer src="catalog.js?v=140"></script>
 <script defer src="texture.js?v=131-flow"></script>
 <script defer src="worship.js?v=131-flow"></script>
 <script defer src="radiance.js"></script>
@@ -15,7 +17,9 @@
 <script defer src="engine.js?v=131-flow"></script>
 <script defer src="mp4.js?v=131-flow"></script>
 <script defer src="motion.js?v=131-flow"></script>
-<script defer src="studio.js?v=131-flow"></script></head>
+<script defer src="overlays.js?v=140"></script>
+<script defer src="export-destination.js?v=140"></script>
+<script defer src="studio.js?v=140"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
@@ -85,6 +89,24 @@
 <div id="finishLayers"></div><p class="status" id="finishStatus" role="status" aria-live="polite"></p>
 </details>
 <details class="effects" id="effectsPanel"><summary>Texture Lab <span id="effectsCount">0 on</span></summary><p>Stack original paint, analog textures and optical effects on any look or your video. Try Sample lyrics to check readability. These effects are included in exports.</p><div id="effectControls"></div><button id="clearFx" class="plain" type="button">Clear effects</button></details>
+<details class="effects" id="countdownPanel"><summary>5-minute countdown <span id="countdownState">Off</span></summary>
+<label class="check"><input type="checkbox" id="countdownOn"> Add a 05:00 countdown</label>
+<div class="advancedRanges overlayFields" id="countdownFields" hidden>
+<label class="selectLabel">Small caption <input id="countdownCaption" type="text" value="Worship begins in" maxlength="48" autocomplete="off"></label>
+<div class="fieldPair"><label class="selectLabel">Timer design<select id="countdownStyle"><option value="dial">Ring</option><option value="card">Timer card</option><option value="type">Type only</option></select></label>
+<label class="selectLabel">Timer placement<select id="countdownPosition"><option value="center">Center</option><option value="top">Upper third</option></select></label></div>
+<label class="colorInline">Timer color <input id="countdownColor" type="color" value="#ffffff"></label>
+<button class="plain" id="countdownReset" type="button">Reset preview to 05:00</button>
+</div><p>Your selected backdrop repeats under the clock. Download five minutes of video from Export.</p></details>
+<details class="effects" id="lowerThirdPanel"><summary>Lower third <span id="lowerThirdState">Off</span></summary>
+<label class="check"><input type="checkbox" id="lowerThirdOn"> Add a lower third</label>
+<div class="advancedRanges overlayFields" id="lowerThirdFields" hidden>
+<label class="selectLabel">Name or main line <input id="lowerThirdName" type="text" maxlength="58" placeholder="Alex Morgan" autocomplete="off"></label>
+<label class="selectLabel">Role or second line <input id="lowerThirdTitle" type="text" maxlength="74" placeholder="Worship leader" autocomplete="off"></label>
+<div class="fieldPair"><label class="selectLabel">Lower-third design<select id="lowerThirdStyle"><option value="panel">Broadcast panel</option><option value="ribbon">Glass ribbon</option><option value="rule">Accent underline</option></select></label>
+<label class="selectLabel">Lower-third placement<select id="lowerThirdSide"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
+<div class="colors"><label>Text <input id="lowerThirdText" type="color" value="#ffffff"></label><label>Accent <input id="lowerThirdAccent" type="color" value="#c1a4ff"></label><label>Panel <input id="lowerThirdPanelColor" type="color" value="#101120"></label></div>
+</div><p>Composites over your video or still. Use Export → Lower-third PNG for the reusable overlay on its own.</p></details>
 <details class="effects" id="titlePanel"><summary>Title banner <span id="titleCount">Off</span></summary><label class="check"><input type="checkbox" id="titleOn"> Include a title banner</label><div id="titleField" class="advancedRanges" hidden><label class="selectLabel">Banner text<input type="text" id="titleText" maxlength="54" placeholder="Sunday Worship" autocomplete="off"></label>
 <label class="selectLabel">Subtitle <input type="text" id="titleSub" maxlength="62" placeholder="Optional second line" autocomplete="off"></label>
 <div class="fieldPair"><label class="selectLabel">Placement<select id="titlePos"><option value="bottom">Lower third</option><option value="center">Center</option><option value="top">Upper third</option></select></label>
@@ -97,7 +119,10 @@
 <div id="custom" hidden><label>Width (px)<input id="width" type="number" min="320" max="2560" step="2" value="1920"></label><label>Height (px)<input id="height" type="number" min="320" max="2560" step="2" value="1080"></label></div>
 <label class="selectLabel">Export frame rate<select id="fps"><option value="24">24 fps · film</option><option value="30" selected>30 fps · standard</option><option value="60">60 fps · smooth</option></select></label>
 <label class="selectLabel" for="quality">Video detail<select id="quality"><option value="standard">Standard · smaller file</option><option value="high" selected>High · sharper texture</option><option value="max">Maximum · larger file</option></select></label>
+<p class="status deskNote" id="countdownExportNote" hidden></p>
 <div class="actions"><button type="button" class="major" id="video">Download video</button><button type="button" class="secondary" id="still">Save PNG still</button></div>
+<button type="button" class="plain" id="lowerThirdPNG" hidden>Save transparent lower-third PNG</button>
+<section id="proPresenterExport" class="proExport" aria-label="Send export to ProPresenter"></section>
 <progress id="progress" value="0" max="1" hidden></progress><button type="button" class="plain" id="cancel" hidden>Cancel export</button>
 <p class="status" id="status" role="status" aria-live="polite">MP4 where supported; WebM fallback.</p>
 <p class="status deskNote">Original graphics · Rendered on your device · No media uploads</p></div>

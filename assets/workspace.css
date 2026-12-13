@@ -217,3 +217,12 @@ body{background:var(--base);font-size:14px}
  .editorDesk[data-inspector=true]{grid-template-areas:"inspector"}
  .editorDesk:is([data-library=true],[data-inspector=true])>.stage{display:none}
 }
+
+/* Service graphics: consistent spacing, and keep the export action readable. */
+.overlayFields{display:grid;gap:12px;margin-top:12px}
+.overlayFields[hidden],#countdownExportNote[hidden],#lowerThirdPNG[hidden]{display:none}
+.overlayFields .colors{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lowerThirdPNG{margin-top:10px;width:100%}
+#countdownExportNote{margin-bottom:8px}
+
+.proExport{display:grid;gap:8px;margin:6px 0;padding:12px;border:1px solid rgba(190,172,255,.25);border-radius:12px;background:rgba(144,122,232,.07)}.proExport h3,.proExport p{margin:0}.proExport h3{font-size:.86rem}.proExport .actions{flex-wrap:wrap;justify-content:flex-start}.proExport select{inline-size:100%}.proExport .deskNote{overflow-wrap:anywhere}

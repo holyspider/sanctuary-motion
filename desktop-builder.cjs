@@ -21,7 +21,7 @@ module.exports = {
  npmRebuild: false,
  forceCodeSigning: production,
  directories: {output: production ? 'release' : 'test-build'},
- files: ['main.cjs','protocol.cjs','updater*.cjs','assets/**/*','SundayMotion.ico','SundayMotion.svg','LICENSE.txt','package.json'],
+ files: ['main.cjs','protocol.cjs','updater*.cjs','propresenter*.cjs','assets/**/*','SundayMotion.ico','SundayMotion.svg','LICENSE.txt','package.json'],
  extraMetadata: {
   sanctuaryUpdate: production ? {...feed, ...(process.platform === 'win32' ? {publisherName} : {team: TEAM_ID})} : null
  },

@@ -1,6 +1,13 @@
-# Sanctuary Motion 1.3.1
+# Sanctuary Motion 1.4.0
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.4
+
+- **231 additional original backdrops:** Browse and search the expanded library. Each design is rendered procedurally, with selectable palettes and options, and can also serve as a layered finish. The public motion-pack catalog was a reference for range and variety; no third-party footage, artwork or paid assets are included.
+- **Five-minute countdown:** Choose any backdrop, then go to **Layers → 5-minute countdown**. Set the timer's caption, color and placement. In **Export**, select **Download 5:00 countdown**. The backdrop repeats underneath. Play the exported countdown once, not in a loop.
+- **Lower thirds:** In **Layers → Lower third**, enter a name and an optional second line. Choose a style, placement and colors. Include it in a normal still or video, or save a transparent PNG for a separate layer.
+- **Add to ProPresenter:** In the Windows or Mac desktop app, go to **Export → ProPresenter**. Choose a media folder you own the first time; after setup, the button saves a video/countdown MP4, PNG still, or transparent lower-third PNG there without overwriting an existing file. Select **Show last file** to reveal it, then drag it into the ProPresenter Media Bin or use ProPresenter's import controls. Sanctuary Motion does not edit ProPresenter's workspace, insert items into a playlist, or start live playback. Browser users can download the file normally.
 
 ## Continuous weather loops
 
@@ -28,7 +35,7 @@ Extract the project and open **assets/index.html** in a recent desktop browser. 
 
 ## What's new in 1.3
 
-The Weather collection adds Rainy Window, Winter Pines, Valley Fog, Rain on the Lake, Sunlit Clouds and Mountain Storm. The library now includes 197 generated backgrounds and one local video option. In Design, turn off **Enhanced lighting & detail** to use the older rendering across the existing collections.
+The Weather collection adds Rainy Window, Winter Pines, Valley Fog, Rain on the Lake, Sunlit Clouds and Mountain Storm. That version included 197 generated backgrounds and one local video option. In Design, turn off **Enhanced lighting & detail** to use the older rendering across the existing collections.
 
 ### Desktop update notices
 

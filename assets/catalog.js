@@ -1,6 +1,7 @@
 'use strict';
 const CatalogStudio=(()=>{
 const rows=typeof CatalogRows!=='undefined'?CatalogRows:require('./catalog-data.js');
+const pack=typeof PackStudio!=='undefined'?PackStudio:require('./pack-looks.js');
 const tau=2*Math.PI, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
 const tones={
  honey:['#160e16','#f3c57f','#995234'],amber:['#0f1226','#ffc078','#456bd8'],glacier:['#071a2b','#a7e1ff','#537eb5'],
@@ -83,7 +84,7 @@ const tips={
 const idFor=name=>'catalog-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const edges=['Bottom','Top','Left','Right'];
 const edgespec=['Height','Softness','Breathe','Sway','Edge','A soft wash of light fading in from a selectable edge.'];
-const cats=['Media',...rows.map(r=>r[0])];
+const cats=['Media',...pack.categories,...rows.map(r=>r[0])];
 const media={id:'your-video',name:'Your video',category:'Media',kind:'media',detail:'Use a video file from this device. It is not uploaded.',bg:'#12101b',accent:'#edc88e',strength:70};
 const looks=[media,...rows.flatMap(([category,block])=>block.trim().split('\n').map(line=>{
  const [name,kind,motif,tone,defaultText]=line.split('|'), [bg,accent,second]=tones[tone], defaults=defaultText.split(',').map(Number);
@@ -91,7 +92,7 @@ const looks=[media,...rows.flatMap(([category,block])=>block.trim().split('\n').
  const detail=motif==='hidden'?'A panel with light spilling out from behind it.':motif==='bottom'?'A soft glow that fades in from the bottom or another edge.':spec[5];
  return {id:idFor(name),name,category,kind,motif,tone,bg,accent,second,defaults,detail,strength:75,
   controls:labels.map((label,i)=>({label,tip:(tips[motif]||[])[i]||('Adjust '+label.toLowerCase()+' for '+name+'.'),key:'v'+i,value:defaults[i],discrete:i===0&&!['edge','cross'].includes(kind)&&(kind!=='panel'||motif==='fins'),options:kind==='edge'&&i===4?edges:null})).concat(kind==='edge'||motif==='hidden'?[]:['snow','embers','window'].includes(motif)?[fallLayout]:[layoutControl])};
-}))];
+})),...pack.looks];
 const byId=new Map(looks.map(o=>[o.id,o]));
 const blendModes={'screen':'Screen','lighter':'Add light','soft-light':'Soft light','source-over':'Normal','multiply':'Multiply'};
 const shapes={
@@ -140,6 +141,7 @@ const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
 const colors=(a,b,k)=>a.map((v,i)=>Math.round(mix(v,b[i],clamp(k))));
 const spectral=[[120,136,255],[83,224,235],[147,244,193],[255,217,120],[254,147,139],[220,138,246]];
 function render(ctx,w,h,t,c,a,l,U){
+ if(l.kind==='pack-motion')return pack.render(ctx,w,h,t,c,a,l,U,options(l,t));
  const {glow,rgba,rand}=U, q=Math.min(w,h), m=l.motif, s=options(l,t);
  let [d,z,b,f,k]=[s.v0,s.v1,s.v2,s.v3??0,s.v4??0];
  const accent2=hex(l.second), accentAt=j=>l.tone==='spectrum'&&!l.customSecond?colors(c,spectral[j%spectral.length],.76):colors(c,accent2,.72*(.5+.5*Math.sin(j*2.13)));

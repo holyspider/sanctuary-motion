@@ -1,8 +1,9 @@
 'use strict';
-const { app, BrowserWindow, Menu, protocol, session, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, protocol, session, dialog, shell, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const media = require('./protocol.cjs');
+const {attachProPresenter} = require('./propresenter-files.cjs');
 const {getBackend} = require('./updater-electron.cjs');
 const {createUpdateController} = require('./updater-controller.cjs');
 const {findUpdate,createNotices} = require('./updater-notices.cjs');
@@ -16,6 +17,7 @@ app.enableSandbox();
 let studioWindow;
 function configureSession() {
  const ses=session.defaultSession;
+ const proPresenterDownload=attachProPresenter({ipcMain,dialog,shell,userData:app.getPath('userData'),owner:()=>studioWindow});
  const assets=Object.fromEntries(Object.entries(media.files).map(([name])=>[name,fs.readFileSync(path.join(__dirname,'assets',name))]));
  ses.protocol.handle(scheme, req=>media.respond(req,assets));
  ses.setPermissionRequestHandler((_contents,_permission,cb)=>cb(false));
@@ -23,6 +25,7 @@ function configureSession() {
  // No editor network access. The signed updater uses a dedicated main-process session.
  ses.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','file://*/*','ws://*/*','wss://*/*']},(_details,callback)=>callback({cancel:true}));
  ses.on('will-download',(event,item,contents)=>{
+  if(proPresenterDownload(event,item,contents))return;
   if(contents!==studioWindow?.webContents||!item.getURL().startsWith('blob:')){event.preventDefault();return;}
   const filename=media.safeDownloadName(item.getFilename());
   if(!filename){event.preventDefault();return;}
@@ -116,7 +119,7 @@ function openStudio() {
  studioWindow=new BrowserWindow({
   width:1440,height:920,minWidth:560,minHeight:460,backgroundColor:'#171318',show:false,
   title:'Sanctuary Motion',...(process.platform==='darwin'?{}:{icon:path.join(__dirname,'SundayMotion.ico')}),
-  webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false,devTools:false}
+  webPreferences:{preload:path.join(__dirname,'propresenter-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false,devTools:false}
  });
  const contents=studioWindow.webContents;
  contents.setWindowOpenHandler(()=>({action:'deny'}));

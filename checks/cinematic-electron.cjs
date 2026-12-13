@@ -59,9 +59,17 @@ app.whenReady().then(async()=>{
    const locked={...look,lookSettings:{v0:0}};
    const before=frame(locked,0),after=frame(locked,.37);
    const localMotion=mad(before,after);
-   expect(localMotion>.002,look.name+' scene-specific motion with camera locked: '+localMotion);
-   let unchanged=0;
-   for(let j=0;j<before.length;j+=4)if(Math.abs(before[j]-after[j])+Math.abs(before[j+1]-after[j+1])+Math.abs(before[j+2]-after[j+2])<=2)unchanged++;
+   // Nonzero trace differences are not sufficient at phone scale. Reserve the
+   // separate waterfall baseline for the independently tuned waterfall renderer.
+   const localFloor=look.scene==='falls'?.002:.06;
+   expect(localMotion>localFloor,look.name+' discernible motion with camera locked: '+localMotion);
+   let unchanged=0,globalBrightnessSwing=0;
+   for(let j=0;j<before.length;j+=4){
+    const dr=after[j]-before[j],dg=after[j+1]-before[j+1],db=after[j+2]-before[j+2];
+    if(Math.abs(dr)+Math.abs(dg)+Math.abs(db)<=2)unchanged++;
+    globalBrightnessSwing+=.2126*dr+.7152*dg+.0722*db;
+   }
+   expect(Math.abs(globalBrightnessSwing/(before.length/4))<2.8,look.name+' must not flash or globally fade');
    expect(unchanged*4/before.length>.56,look.name+' local details must not change the entire screen');
    MotionStudio.paint(largeCtx,1920,1080,.22,look);
    const png=await pngBlob(large),bitmap=await createImageBitmap(png);

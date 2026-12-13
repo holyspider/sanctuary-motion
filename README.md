@@ -1,6 +1,10 @@
-# Sanctuary Motion 1.5.0
+# Sanctuary Motion 1.5.1
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.5.1
+
+The 12 Cinematic scenes have more visible, image-anchored movement. Waterfall Amen now moves the water and the spray separately while the rocks stay in place. The backdrop library was also reviewed at phone size for pacing and lyric clarity. Motion is still adjustable, and the five-minute countdown and lower thirds are unchanged.
 
 ## New in 1.5
 

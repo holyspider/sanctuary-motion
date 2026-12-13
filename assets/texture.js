@@ -262,17 +262,19 @@ function render(ctx,w,h,t,a,id,raw,c,c2,U,forceBlend){
 function scene(ctx,w,h,t,c,a,l,U,options,arrange){
  const q=Math.min(w,h), s=options(l,t),{v0,v1,v2,v3,v4,layout}=s, c2=hex(l.second,c);
  const live=a*v2, col=blend(c,c2,l.design==='matrix'?v4*.70:.33);
- const wave=.63*v3*Math.sin(t), warm=.82+.18*Math.sin(t+1.29);
+ const newer=l.remaster!==false;
+ const wave=v3*(newer?.81*Math.sin(t)+.24*Math.sin(2*t+.91):.63*Math.sin(t)), warm=.82+.18*Math.sin(t+1.29);
+ const push=scale=>newer?Math.min(1,v3*scale):v3;
  ctx.save();arrange(ctx,w,h,layout);
  U.glow(ctx,w*(.20+wave*.15),h*(.64+wave*.20),w*.62,h*.75,c,live*.33*warm);
  U.glow(ctx,w*(.82+wave*.13),h*(.36-wave*.18),w*.55,h*.63,c2,live*.36);
  const controls={
-  paint:{scale:v0,detail:v1,rate:v3,angle:v4},
+  paint:{scale:v0,detail:v1,rate:push(1.50),angle:v4},
   matrix:{density:v0,width:v1,trail:v2,rate:v3},
   crt:{scale:v0,contrast:v1,rate:v3,tracking:v4},
-  glass:{density:v0,scale:v1,spread:v4,rate:v3},
-  marble:{density:v0,scale:v1,spread:v4,rate:v3},
-  foil:{density:v0,scale:v1,spread:v4,rate:v3}
+  glass:{density:v0,scale:v1,spread:v4,rate:push(1.43)},
+  marble:{density:v0,scale:v1,spread:v4,rate:push(1.75)},
+  foil:{density:v0,scale:v1,spread:v4,rate:push(1.53)}
  }[l.design];
  const scaled=Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v*100]));
  render(ctx,w,h,t,live*(l.design==='crt'?.94:1.15),l.design,{...scaled,color:l.accent},c,c2,U);
@@ -280,6 +282,24 @@ function scene(ctx,w,h,t,c,a,l,U,options,arrange){
  if(l.design==='glass')U.glow(ctx,w*.14,h*.12,q*.51,q*.28,col,live*.24);
  if(l.design==='matrix')U.glow(ctx,w*(.49+wave*.06),h*.87,w*.65,h*.52,col,live*.20);
  if(l.design==='foil')U.glow(ctx,w*.21,h*.86,q*.52,q*.44,c,live*.29);
+ if(newer&&l.design==='crt'){
+  // Color from the glass, not uniform brightness oscillation on the full frame.
+  const y=h*(.52+.40*Math.sin(t+.61)*v4), x=w*(.73-.33*wave);
+  U.glow(ctx,x,y,w*.52,q*.15,col,live*.23*v4);
+  U.glow(ctx,w-x*.75,h*.78,q*.51,q*.11,c2,live*.37*v4);
+ }
+ if(newer&&l.design==='foil'){
+  const x=w*(.50+.61*wave), y=h*(.83+.18*v3*Math.cos(t+.18));
+  U.glow(ctx,x,y,q*.27,q*.074,col,live*.54*v4);
+ }
+ if(newer&&l.design==='glass'){
+  const x=w*(.78+.32*wave), y=h*(.41+.50*v3*Math.cos(t+.62));
+  U.glow(ctx,x,y,q*.24,q*.40,col,live*.40*v4);
+ }
+ if(newer&&l.design==='paint'){
+  const x=w*(.18+.26*wave), y=h*(.77+.38*v3*Math.cos(t+.71));
+  U.glow(ctx,x,y,q*.35,q*.23,c2,live*.41);
+ }
  ctx.restore();
 }
 function overlay(ctx,w,h,t,conf,U){

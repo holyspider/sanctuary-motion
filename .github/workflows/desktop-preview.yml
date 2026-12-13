@@ -1,5 +1,5 @@
 name: Desktop preview
-run-name: Sanctuary Motion 1.5.0
+run-name: Sanctuary Motion 1.5.1
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 env:
-  PREVIEW_VERSION: 1.5.0
+  PREVIEW_VERSION: 1.5.1
 jobs:
   build:
     strategy:
@@ -96,7 +96,7 @@ jobs:
             echo "::notice::This preview tag already has a release; published installers will not be overwritten."
             exit 0
           fi
-          note="Original worship backdrops, including the Cinematic photo collection. This is a test build: Windows is unsigned, and macOS builds are ad hoc signed and not Apple-notarized. System security may block installation. This release does not enable automatic installation of updates."
+          note="Clearer motion in the existing worship backdrops and rebuilt, photo-anchored effects in the Cinematic collection. This is a test build: Windows is unsigned, and macOS builds are ad hoc signed and not Apple-notarized. System security may block installation. This release does not enable automatic installation of updates."
           gh release create "$tag" "$win" "$arm" "$intel" SHA256SUMS.txt \
             --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Sanctuary Motion ${PREVIEW_VERSION} Preview" --notes "$note"

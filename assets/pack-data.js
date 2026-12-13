@@ -42,7 +42,7 @@ Evening Color Wash|bloom|twilight|5
 Afterimage Terminal|signal|neptune|1
 Weathered Hymnal|paper|ochre|0
 Color Tide|veil|confetti|2
-Emerald Ticker|signal|mint|3
+Emerald Ticker|signal|fern|2
 Camellia Wash|pigment|rose|1
 Prismatic Vapor|bloom|orchid|3
 Wax Pool|pigment|ember|2
@@ -61,7 +61,7 @@ Violet Tube Warmup|bokeh|nightcity|2
 Bassline Beams|rays|mint|1
 Shadows at the Cloister|veil|moonrise|0
 Glowing Border Tiles|grid|ultraviolet|0
-Lagoon at Sunrise|horizon|lagoon|2
+Lagoon at Sunrise|horizon|dawnlagoon|2
 Cerulean Terminal|signal|neptune|1
 Lumen Labyrinth|grid|gold|5
 Transparent Plum Curtains|veil|orchid|1
@@ -76,14 +76,14 @@ Brushed Chrome|grid|pearl|5
 Poster Wall at Night|paper|nightcity|1
 Tangerine Rings|orbit|retro|4
 Lantern Trails in Mist|rays|gold|5
-Foil Confetti in Flight|spark|confetti|3
+Foil Confetti in Flight|spark|gem|5
 Velvet Tinsel|ribbon|bethlehem|0
 Peaceful Emblems|motif|gold|1
 Village of Candlelight|symbol|pine|2
 Comet Ferry|orbit|neptune|4
 Indigo Phase Field|veil|ultraviolet|4
 Warp Gate|rays|ultraviolet|4
-Maple Wind on Copper|garden|harvest|3
+Maple Wind on Copper|garden|sunset|5
 Electric Swell|current|nightcity|1
 Pouring Jewel Tones|pigment|gem|3
 Defocused Fairground|bokeh|fireworks|4
@@ -91,7 +91,7 @@ Jewel Array|grid|gem|5
 Ultraviolet Skylights|rays|orchid|3
 Folding Plexiglass|glass|retro|5
 Confetti Fountain|spark|fireworks|4
-Suspended Sun Discs|orbit|sunset|3
+Suspended Sun Discs|orbit|gold|1
 Blue Creek Reflection|current|lagoon|2
 Pillars of Plasma|grid|signal|1
 Basalt and Ember|pigment|ember|1
@@ -121,7 +121,7 @@ Powdered Color Cloud|pigment|orchid|4
 Dry Ochre Stroke|pigment|ochre|0
 Ice Refraction|glass|frost|5
 Circular Rain Pools|current|moonrise|2
-Carol Under Falling Light|symbol|bethlehem|3
+Carol Under Falling Light|symbol|orchid|3
 Satellite Passage|orbit|neptune|5
 Sienna Canopy|garden|harvest|1
 Auric Lances|rays|ember|1
@@ -130,7 +130,7 @@ Red Mesa|horizon|sunset|2
 Fjord in Soft Light|horizon|frost|2
 Perspective Flux|grid|signal|4
 Wet Paper Abstraction|pigment|confetti|4
-Glacial Spring|weather|lagoon|2
+Glacial Spring|weather|frost|3
 Satin Gradient Drift|veil|twilight|5
 White Heat Aperture|rays|pearl|4
 Low Winter Lanterns|bokeh|pine|2
@@ -142,22 +142,22 @@ Faceted Jade|glass|gem|2
 Cerise Paint Flood|pigment|fireworks|1
 California Evening Bluffs|horizon|sunset|2
 Ink Marble Drift|pigment|denim|0
-Orbiting Teal Specks|signal|lagoon|5
+Orbiting Teal Specks|signal|lagoon|1
 Sungold Footlights|rays|sunrise|0
 Smelted Aurora|veil|gold|5
 Swirling Fragments of Ice|spark|frost|0
 Linen Pin Grid|grid|pearl|1
 Caramel Cathedral Glass|glass|harvest|3
-Unfolding Signal Bands|signal|neptune|5
+Unfolding Signal Bands|signal|signal|3
 Rose Gold Dust|spark|rose|4
 Drifting Lattice|grid|retro|1
-Shoreline in Three Layers|horizon|lagoon|2
+Shoreline in Three Layers|horizon|mistshore|2
 Rotating Pulse Points|signal|nightcity|4
 Crinkled Copper Foil|glass|ochre|0
 Ink and Pastel Poster|paper|confetti|4
 Icicle Window|glass|frost|1
 Cerulean Diode Tunnel|signal|neptune|4
-Crystal Dustfall|spark|pearl|3
+Crystal Dustfall|spark|frost|1
 Milkweed Silks|garden|pearl|3
 Chromatic Film Grain|paper|twilight|0
 Cypress Wetlands|horizon|fern|2
@@ -170,12 +170,12 @@ Marble Veins in Violet|pigment|ultraviolet|5
 Silver Spark Drift|spark|pearl|5
 An Open Ring of Light|orbit|sunrise|4
 Pine Fronds on Woven Linen|garden|pine|1
-Red Orbit Flare|orbit|ember|4
+Red Orbit Flare|orbit|scarletorbit|5
 Stained Amber Oriel|glass|gold|1
 Bright Diode Border|signal|fireworks|0
 Berry Vapor|bloom|orchid|5
 Azure Neon Rail|grid|neptune|3
-Aqua Lake Margin|current|lagoon|2
+Aqua Lake Margin|current|mint|1
 Etched Indigo Ink|pigment|denim|1
 Molten Persimmon|pigment|sunset|4
 Steel Blue Station Lights|bokeh|frost|0
@@ -186,7 +186,7 @@ Brass Tessellations|grid|ochre|0
 Water and Reflected Lilac|current|orchid|2
 Diagonal Light Run|rays|mint|5
 Quiet Sharp Peaks|glass|denim|3
-A Reef of Blue|current|lagoon|4
+A Reef of Blue|current|neptune|3
 Fractured Ink Flow|pigment|gem|5
 Obsidian Facet Field|glass|moonrise|4
 Welded Light Threads|ribbon|signal|5

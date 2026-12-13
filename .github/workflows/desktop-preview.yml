@@ -38,16 +38,27 @@ jobs:
             app="$stage/Sanctuary Motion.app"
             codesign --force --deep --sign - "$app"
             codesign --verify --deep --strict "$app"
-            lipo -verify_arch "$arch" "$app/Contents/MacOS/Sanctuary Motion"
+            lipo "$app/Contents/MacOS/Sanctuary Motion" -verify_arch "${arch/x64/x86_64}"
             ln -s /Applications "$stage/Applications"
             dmg="test-build/Sanctuary-Motion-1.2.0-mac-$arch.dmg"
             hdiutil create -volname 'Sanctuary Motion' -srcfolder "$stage" -format UDZO "$dmg"
             hdiutil verify "$dmg"
           done
-      - uses: actions/upload-artifact@v4
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mac-Apple-Silicon
+          path: test-build/*arm64.dmg
+          if-no-files-found: error
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mac-Intel
+          path: test-build/*x64.dmg
+          if-no-files-found: error
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
         with:
           name: installer-${{ runner.os }}
           if-no-files-found: error
-          path: |
-            test-build/*.exe
-            test-build/*.dmg
+          path: test-build/*.exe

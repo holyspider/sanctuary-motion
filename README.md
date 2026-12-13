@@ -19,15 +19,15 @@ Generated scenes run forward without a crossfade. Local videos use a short overl
 
 These are test builds, not a signed public release. Sign in to GitHub, choose your computer below, and unzip the download.
 
-| Computer | Version 1.3.1 preview |
+| Computer | Version 1.4.0 preview |
 | --- | --- |
-| Windows x64 | [Download Windows Setup (.exe in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49063437651/artifacts/16654419141) |
-| Mac with Apple silicon (M-series) | [Download Mac Apple silicon (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49063437651/artifacts/16654512607) |
-| Mac with Intel processor | [Download Mac Intel (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49063437651/artifacts/16653964872) |
+| Windows x64 | [Download Windows Setup (.exe in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49065347084/artifacts/16656255156) |
+| Mac with Apple silicon (M-series) | [Download Mac Apple silicon (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49065347084/artifacts/16655866558) |
+| Mac with Intel processor | [Download Mac Intel (.dmg in ZIP)](https://github.com/holyspider/sanctuary-motion/actions/runs/49065347084/artifacts/16655836840) |
 
 On Windows, open the extracted setup file. On macOS 13 or newer, open the disk image and drag Sanctuary Motion to Applications.
 
-These preview builds are hosted in [GitHub Actions](https://github.com/holyspider/sanctuary-motion/actions/runs/49063437651) and expire March 13, 2027 at 03:48 UTC. The Windows installer is unsigned and the Mac builds are ad hoc signed and unnotarized. Your computer may block installation.
+These preview builds are hosted in [GitHub Actions](https://github.com/holyspider/sanctuary-motion/actions/runs/49065347084) and expire March 13, 2027 at 04:11 UTC. The Windows installer is unsigned and the Mac builds are ad hoc signed and unnotarized. Your computer may block installation.
 
 ## Start in the browser
 

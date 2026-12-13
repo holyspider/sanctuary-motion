@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Texture Lab rendering checks</title>
+<script src="../assets/looks.js"></script><script src="../assets/catalog-data.js"></script><script src="../assets/catalog.js"></script><script src="../assets/texture.js"></script><script src="../assets/worship.js"></script><script src="../assets/radiance.js"></script><script src="../assets/engine.js"></script><script src="../assets/motion.js"></script></head>
+<body><h1>Texture Lab rendering checks</h1><pre id="result">Running…</pre>
+<script>
+const w=448,h=252, canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+const swatches=Engine.looks.filter(l=>l.kind==='studio');
+const tone=Engine.looks.find(l=>l.id==='catalog-bottom-glow');
+const sample={...tone,bg:'#232034',accent:'#ffd7b2',shade:21,seconds:4};
+function pixels(o,p){MotionStudio.paint(ctx,w,h,p,o);return ctx.getImageData(0,0,w,h).data;}
+function diff(a,b){
+ let sum=0,np=0;
+ for(let i=0;i<a.length;i+=4){const d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);sum+=d;if(d>=5)np++;}
+ return {mean:sum/(w*h*3),part:np/(w*h)};
+}
+const results=[],bad=[];
+function check(test){if(!test.ok)bad.push(test.name);results.push(test);}
+for(const e of TextureStudio.effects){
+ const o={...sample,fx:{[e.id]:85}}, a=pixels(o,0), next=pixels(o,1), before=pixels(o,1-1e-6), vis=diff(pixels(o,.315),pixels(sample,.315)), seam=diff(a,before);
+ check({name:e.name,visible:+vis.mean.toFixed(3),visibleArea:+vis.part.toFixed(3),seam:+seam.mean.toFixed(4),ok:vis.mean>.045&&diff(a,next).mean===0&&seam.mean<.055});
+}
+for(const l of swatches){
+ const o={...l,seconds:4,shade:25,speed:155}, a=pixels(o,0), atEnd=pixels(o,1), before=pixels(o,1-1e-6), movement=diff(a,pixels(o,.275));
+ check({name:l.name,seam:+diff(a,before).mean.toFixed(4),movement:+movement.mean.toFixed(3),ok:diff(a,atEnd).mean===0&&diff(a,before).mean<.075&&movement.mean>.20});
+}
+for(const config of [{},{finishes:[{id:'original-glass',params:{v0:88},mix:47,blend:'screen'}],contrast:106,saturation:119}]){
+ const o={...sample,...config,fx:{grain:66,crt:55,matrix:76,paint:53,marble:45,leak:33},fxParams:{grain:{scale:64,rate:85},crt:{tracking:75,rate:15},matrix:{density:60,color:'#aafbf2'}}};
+ const a=pixels(o,0), next=pixels(o,1), near=pixels(o,1-1e-6);
+ check({name:config.finishes?'Combined effects with framing':'Combined effects',seam:+diff(a,near).mean.toFixed(4),ok:diff(a,next).mean===0&&diff(a,near).mean<.075});
+}
+const grain=diff(pixels({...sample,bg:'#5e5778',strength:0,fx:{grain:100}},.11),pixels({...sample,bg:'#5e5778',strength:0},.11));
+check({name:'Fine grain covers the frame',coverage:+grain.part.toFixed(3),ok:grain.part>.12});
+document.getElementById('result').textContent=JSON.stringify({passed:results.length-bad.length,failed:bad,results},null,2);
+</script></body></html>

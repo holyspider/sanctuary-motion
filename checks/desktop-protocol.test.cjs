@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
+const p=require('../protocol.cjs');
+const local='sunday-motion://studio/';
+assert.equal(p.assetFrom(local,'GET'),'index.html');
+assert.equal(p.assetFrom(local+'motion.js?v=test','GET'),'motion.js');
+for(const u of ['https://studio/motion.js','sunday-motion://bad/motion.js','sunday-motion://studio:80/motion.js','sunday-motion://fake@studio/motion.js',local+'x%2fmotion.js',local+'private/keys',local+'%2E%2E%2Findex.html']) assert.equal(p.assetFrom(u,'GET'),null,u);
+assert.equal(p.assetFrom(local,'POST'),null);
+for(const filename of ['sanctuary-motion-ripple-lights-1920x1080.mp4','sunday-motion-ember-1280x720.png','sunday-motion-your-video-320x320.webm'])assert.equal(p.safeDownloadName(filename),filename);
+for(const filename of ['file.exe','sunday-motion-a.mp4.exe','sunday-motion-../a.mp4','../sunday-motion-a.png','C:\\sunday-motion-a.png'])assert.equal(p.safeDownloadName(filename),null);
+for(const asset of Object.keys(p.files))assert.ok(fs.statSync(path.join(__dirname,'../assets',asset)).size>100);
+assert.match(p.respond({url:local,method:'GET'},{'index.html':'hello'}).headers.get('Content-Security-Policy'),/connect-src 'none'/);
+console.log('Embedded file allowlist, blocked network policy, and export filename checks passed.');

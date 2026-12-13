@@ -1,0 +1,28 @@
+{
+  "name": "sanctuary-motion",
+  "productName": "Sanctuary Motion",
+  "version": "1.2.0",
+  "description": "Offline worship backdrop studio",
+  "author": "Sanctuary Motion",
+  "license": "MIT",
+  "main": "main.cjs",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test:desktop": "node --test checks/desktop*.test.cjs checks/updater*.test.cjs",
+    "package:win": "electron-builder --config desktop-builder.cjs --win --x64 --publish never",
+    "package:mac": "electron-builder --config desktop-builder.cjs --mac --arm64 --publish never",
+    "package:dir": "electron-builder --config desktop-builder.cjs --dir --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "js-yaml": "4.3.3"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanctuary Motion | Worship backdrop studio</title>
+<meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
+<link rel="stylesheet" href="studio.css?v=12-radiance">
+<link rel="stylesheet" href="workspace.css?v=12-radiance">
+<script defer src="looks.js?v=12-radiance"></script>
+<script defer src="catalog-data.js?v=12-radiance"></script>
+<script defer src="catalog.js?v=12-radiance"></script>
+<script defer src="texture.js?v=12-radiance"></script>
+<script defer src="worship.js?v=12-radiance"></script>
+<script defer src="radiance.js"></script>
+<script defer src="engine.js?v=12-radiance"></script>
+<script defer src="mp4.js?v=12-radiance"></script>
+<script defer src="motion.js?v=12-radiance"></script>
+<script defer src="studio.js?v=12-radiance"></script></head>
+<body>
+<header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
+<button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
+<button type="button" class="plain" id="toggleSettings" aria-controls="studio-settings" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="8" cy="15" r="1.5"/></svg>Settings</button>
+<button type="button" class="major" id="jumpExport" aria-controls="settings-output"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"/></svg>Export</button>
+</nav></header>
+
+<main class="workspace editorDesk" aria-label="Backdrop editor" data-library="false" data-inspector="true" data-pane="inspector">
+<section class="looks panel libraryPanel" id="look-library" aria-labelledby="lookTitle">
+<div class="libraryHead">
+<div class="panelTitle"><div><h2 id="lookTitle">Backdrops</h2><span id="lookCount" aria-live="polite">Loading looks…</span></div><button class="closeDock" type="button" id="closeLooks" aria-label="Hide look library">×</button></div>
+<label class="lookSearch"><span class="srOnly">Find a look</span><input id="lookSearch" type="search" placeholder="Search backdrops…" autocomplete="off"></label>
+<div class="categoryRow"><label for="lookKinds" class="srOnly">Look category</label><select id="lookKinds"></select><button id="clearLookFilters" class="plain" type="button" hidden>Clear</button></div>
+</div>
+<div id="lookScroll" class="galleryScroll" tabindex="0" aria-label="Scrollable look library">
+<div id="looks" class="grid"></div><p id="noLooks" class="status" hidden>No matches. Try a shorter search or clear filters.</p></div>
+<noscript><p>Turn on JavaScript to use the studio.</p></noscript>
+</section>
+<section class="panel stage" id="live-preview" aria-labelledby="current"><div class="stageHead"><div><p class="eyebrow stageLabel"><span></span> LIVE PREVIEW</p><h2 id="current">Prism Tide</h2><p id="lookDetail" class="lookDetail"></p></div><div class="stageTools"><button class="plain" id="favorite" aria-pressed="false" aria-label="Favorite this backdrop" title="Favorite this backdrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button><button class="plain" type="button" id="full" aria-label="Open the preview in fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
+<div class="viewport" id="viewport"><canvas id="preview" aria-label="Animated backdrop preview"></canvas><div class="lyrics" id="lyrics" hidden>Your lyrics here</div><button id="exitFull" type="button" aria-label="Exit fullscreen">Exit fullscreen</button></div>
+<div class="timeline"><button id="play" class="plain" title="Play or pause (Space)" type="button">Pause</button><span id="elapsed"></span><input type="range" aria-label="Preview time" id="seek" min="0" max="1000" value="0"><span id="total"></span></div>
+<div class="transport"><div class="transportActions"><label class="check stageLyrics"><input id="showText" type="checkbox"> Sample lyrics</label><button id="jumpTextures" type="button" class="plain">Texture Lab</button></div><span id="formatTag">1920 × 1080 • 10s seamless loop</span></div>
+<div class="quick"><div class="quickHead">Quick palettes<button class="plain" id="originalColors">Restore colors</button></div><div id="swatches"></div></div></section>
+
+<aside class="panel controls inspector" id="studio-settings" aria-labelledby="controlsTitle">
+<div class="panelTitle inspectorHeader"><div><h2 id="controlsTitle">Inspector</h2><p id="activeLookTools" class="lookDetail"></p></div><button class="closeDock" type="button" id="closeSettings" aria-label="Hide settings panel">×</button></div>
+<div class="inspectorTabs" role="tablist" aria-label="Settings tabs"><button type="button" id="settings-tab-look" role="tab" aria-controls="settings-look" aria-selected="true" tabindex="0" data-tab="look">Design</button><button type="button" id="settings-tab-motion" role="tab" aria-controls="settings-motion" aria-selected="false" tabindex="-1" data-tab="motion">Motion</button><button type="button" id="settings-tab-color" role="tab" aria-controls="settings-color" aria-selected="false" tabindex="-1" data-tab="color">Color</button><button type="button" id="settings-tab-layers" role="tab" aria-controls="settings-layers" aria-selected="false" tabindex="-1" data-tab="layers">Layers</button><button type="button" id="settings-tab-output" role="tab" aria-controls="settings-output" aria-selected="false" tabindex="-1" data-tab="output">Export</button></div>
+<div class="inspectorPage" role="tabpanel" id="settings-look" aria-labelledby="settings-tab-look" tabindex="0">
+<details class="effects lookSettings" id="lookSettingsPanel" open><summary id="lookSettingsTitle">Look settings</summary>
+<p id="lookSettingsHint"></p><div id="lookParamControls"></div>
+<div id="mediaControls" hidden>
+<label class="selectLabel">Local video file <input type="file" id="localVideo" accept="video/*"></label>
+<p id="clipName" class="controlTip" aria-live="polite">No video loaded. Playback is silent and loops forward and back without a fade.</p>
+<div class="advancedRanges"><label class="range">Trim start <output id="trimStartOut">0%</output><input id="trimStart" type="range" min="0" max="99" value="0"></label>
+<label class="range">Trim end <output id="trimEndOut">100%</output><input id="trimEnd" type="range" min="1" max="100" value="100"></label>
+<label class="selectLabel">Video fit <select id="clipFit"><option value="cover">Fill the screen (crop)</option><option value="contain">Fit whole video</option></select></label>
+<label class="check"><input type="checkbox" id="clipReverse"> Reverse video</label></div>
+</div>
+<div id="lookParamActions"><button id="resetLookSettings" class="plain" type="button">Reset this look</button></div>
+</details>
+<label class="range">Motion intensity <output id="intValue" for="strength">58%</output><input id="strength" type="range" min="0" max="100" value="58"></label>
+<label class="selectLabel" id="mirrorRow" hidden>Mirror segments<select id="segments"><option value="0">Use the look’s setting</option><option value="6">6 mirrors</option><option value="8">8 mirrors</option><option value="10">10 mirrors</option><option value="12">12 mirrors</option><option value="16">16 mirrors</option><option value="20">20 mirrors</option><option value="24">24 mirrors</option></select></label>
+</div>
+<div class="inspectorPage" role="tabpanel" id="settings-motion" aria-labelledby="settings-tab-motion" tabindex="0" hidden>
+<details class="effects" id="motionPanel" open><summary>Motion &amp; framing</summary>
+<p class="controlTip" id="loopStyleHint">Motion continues through the loop point without a fade.</p>
+<div id="movementRanges" class="advancedRanges"></div>
+<label class="range" for="seconds">Loop duration <output id="secondsValue" for="seconds">10 s</output><input id="seconds" type="range" min="3" max="60" value="10" step="1"></label>
+<label class="selectLabel">Motion curve<select id="ease"><option value="linear">Steady</option><option value="soft">Ease through the middle</option><option value="hang">Linger, then drift</option><option value="sway">Forward and back</option></select></label>
+<button id="resetMotion" class="plain" type="button">Reset motion</button>
+</details>
+</div>
+<div class="inspectorPage" role="tabpanel" id="settings-color" aria-labelledby="settings-tab-color" tabindex="0" hidden>
+<fieldset><legend>Palette</legend><div class="colors"><label>Background <input id="bg" type="color" value="#170c18"></label><label>Motion <input id="accent" type="color" value="#e7a47c"></label><label id="secondField">Second color <input id="second" type="color" value="#8287f4"></label></div></fieldset>
+<details class="effects" id="colorPanel"><summary>Color grading</summary>
+<label class="selectLabel">Quick palette<select id="palette"><option value="">Choose a palette…</option></select></label>
+<div id="colorRanges" class="advancedRanges"></div><button id="resetColor" class="plain" type="button">Reset grading</button>
+</details>
+<label class="range">Center shading <output id="dimValue" for="shade">35%</output><input id="shade" type="range" min="0" max="90" value="35"></label>
+</div>
+<div class="inspectorPage" role="tabpanel" id="settings-layers" aria-labelledby="settings-tab-layers" tabindex="0" hidden>
+<details class="effects" id="finishesPanel" open><summary>Finishes <span id="finishesCount">0 applied</span></summary>
+<p>Search any of the generated looks. Each finish has its own controls, color, and blend.</p>
+<label class="selectLabel">Find a finish<input id="finishSearch" type="search" placeholder="Try Gold Rays or Fog Bank…" autocomplete="off"></label>
+<div class="fieldPair finishPicker"><label class="selectLabel">Finish<select id="finishSelect"></select></label><button id="addFinish" class="plain" type="button">Add finish</button></div>
+<div id="finishLayers"></div><p class="status" id="finishStatus" role="status" aria-live="polite"></p>
+</details>
+<details class="effects" id="effectsPanel"><summary>Texture Lab <span id="effectsCount">0 on</span></summary><p>Stack original paint, analog textures and optical effects on any look or your video. Try Sample lyrics to check readability. These effects are included in exports.</p><div id="effectControls"></div><button id="clearFx" class="plain" type="button">Clear effects</button></details>
+<details class="effects" id="titlePanel"><summary>Title banner <span id="titleCount">Off</span></summary><label class="check"><input type="checkbox" id="titleOn"> Include a title banner</label><div id="titleField" class="advancedRanges" hidden><label class="selectLabel">Banner text<input type="text" id="titleText" maxlength="54" placeholder="Sunday Worship" autocomplete="off"></label>
+<label class="selectLabel">Subtitle <input type="text" id="titleSub" maxlength="62" placeholder="Optional second line" autocomplete="off"></label>
+<div class="fieldPair"><label class="selectLabel">Placement<select id="titlePos"><option value="bottom">Lower third</option><option value="center">Center</option><option value="top">Upper third</option></select></label>
+<label class="selectLabel">Style<select id="titleStyle"><option value="ribbon">Ribbon</option><option value="card">Solid panel</option><option value="plain">Text only</option></select></label></div>
+<label class="range" for="titleSize">Text size <output id="titleSizeValue" for="titleSize">100%</output><input id="titleSize" type="range" min="60" max="160" step="5" value="100"></label>
+<label class="colorInline">Text color <input id="titleColor" type="color" value="#ffffff"></label></div><p>The title banner is included in downloads.</p></details>
+</div>
+<div class="inspectorPage" role="tabpanel" id="settings-output" aria-labelledby="settings-tab-output" tabindex="0" hidden>
+<label class="selectLabel">Screen size<select id="size"><option value="1920,1080">Widescreen · 1920 × 1080</option><option value="1080,1920">Vertical · 1080 × 1920</option><option value="3840,2160">4K UHD · 3840 × 2160</option><option value="2560,1440">Widescreen · 2560 × 1440</option><option value="2560,1080">Ultrawide · 2560 × 1080</option><option value="1280,720">Widescreen · 1280 × 720</option><option value="custom">Custom dimensions</option></select></label>
+<div id="custom" hidden><label>Width (px)<input id="width" type="number" min="320" max="2560" step="2" value="1920"></label><label>Height (px)<input id="height" type="number" min="320" max="2560" step="2" value="1080"></label></div>
+<label class="selectLabel">Export frame rate<select id="fps"><option value="24">24 fps · film</option><option value="30" selected>30 fps · standard</option><option value="60">60 fps · smooth</option></select></label>
+<label class="selectLabel" for="quality">Video detail<select id="quality"><option value="standard">Standard · smaller file</option><option value="high" selected>High · sharper texture</option><option value="max">Maximum · larger file</option></select></label>
+<div class="actions"><button type="button" class="major" id="video">Download video</button><button type="button" class="secondary" id="still">Save PNG still</button></div>
+<progress id="progress" value="0" max="1" hidden></progress><button type="button" class="plain" id="cancel" hidden>Cancel export</button>
+<p class="status" id="status" role="status" aria-live="polite">MP4 where supported; WebM fallback.</p>
+<p class="status deskNote">Original graphics · Rendered on your device · No media uploads</p></div>
+
+</aside>
+</main>
+</body></html>

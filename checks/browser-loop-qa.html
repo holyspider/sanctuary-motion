@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Loop pixel checks</title>
+<script src="../assets/looks.js"></script><script src="../assets/catalog-data.js"></script><script src="../assets/catalog.js"></script><script src="../assets/texture.js"></script><script src="../assets/worship.js"></script><script src="../assets/radiance.js"></script><script src="../assets/engine.js"></script><script src="../assets/motion.js"></script>
+</head><body><h1>Loop pixel checks</h1><p>Compare actual rendered pixels immediately before and after the loop join.</p><pre id="result">Testing…</pre>
+<script>
+const W=144,H=81,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+function shot(o,p){
+ MotionStudio.paint(ctx,W,H,p,o);
+ return ctx.getImageData(0,0,W,H).data;
+}
+function average(a,b){
+ let total=0, visible=0;
+ for(let i=0;i<a.length;i+=4){const d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);total+=d;if(d>20)visible++;}
+ return {mean:total/(W*H*3),above20:visible/(W*H)};
+}
+const eps=1e-7, cases=[
+ {label:'fractional speed',speed:105,movement:100,ease:'linear',lookSettings:{},seconds:3},
+ {label:'two fitted cycles and animated controls',speed:165,movement:100,ease:'soft',lookSettings:{auto:true,rate:3,amount:73},fx:{grain:90,ripple:43,dust:41},seconds:3},
+ {label:'reduced travel',speed:255,movement:62,ease:'hang',lookSettings:{auto:true,rate:5,amount:66},finishes:[{id:'catalog-smoke-columns',mix:60,blend:'screen'},{id:'prism-cathedral',mix:32,blend:'screen'}],shade:22,zoom:119,contrast:110,seconds:3}
+];
+let checkCount=0,maxMean=0,maxVisible=0,worst='',failures=[];
+for(const scene of Engine.looks.filter(l=>l.kind!=='media'))for(const c of cases){
+ const o={...scene,shade:24,...c},atJoin=shot(o,0),left=shot(o,1-eps),right=shot(o,eps);
+ for(const next of [left,right]){
+  const a=average(atJoin,next);checkCount++;
+  if(a.mean>maxMean){maxMean=a.mean;worst=scene.name+' – '+c.label;}
+  maxVisible=Math.max(a.above20,maxVisible);
+  if(a.mean>.22||a.above20>.006)failures.push({scene:scene.name,case:c.label,...a});
+ }
+}
+document.getElementById('result').textContent=JSON.stringify({testedLooks:Engine.looks.filter(l=>l.kind!=='media').length,checkCount,maxMean,maxVisible,worst,failures},null,2);
+</script></body></html>

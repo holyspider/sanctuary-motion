@@ -203,7 +203,7 @@ body{background:var(--base);font-size:14px}
  .transportActions{width:100%;justify-content:space-between}
 }
 @media(max-height:520px){.stage .transport,.stageLabel,.stageHead .lookDetail{display:none}}
-#play{padding:0}
+#play{padding:0;position:relative}#play:before{position:absolute;inset:0;margin:auto}
 #play:focus-visible,.card:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-height:520px) and (max-width:739px){
  .editorDesk[data-inspector=true],.editorDesk[data-library=true]{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(248px,48%)}

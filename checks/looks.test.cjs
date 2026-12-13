@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const e=require('../assets/engine.js'),extra=require('../assets/looks.js');
 const pack=require('../assets/pack-looks.js');
-const panelCount=198+231;
+const panelCount=198+pack.looks.length+require('../assets/cinematic.js').looks.length;
 assert.equal(e.looks.length,panelCount);
 assert.equal(new Set(e.looks.map(l=>l.id)).size,panelCount);
 assert.equal(e.looks[0].id,'ember');

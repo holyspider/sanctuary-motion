@@ -1,6 +1,12 @@
-# Sanctuary Motion 1.4.0
+# Sanctuary Motion 1.5.0
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.5
+
+- **12 Cinematic backdrops:** Original photo-style artwork with adjustable camera motion and localized details, including falling water, drifting mist, candlelight, and wind in a meadow. Use **Cinematic / Realistic** in the look library. The photo assets are bundled and work offline. [See the designs](docs/cinematic-designs.md).
+- **All 428 existing looks refined:** Individual loop checks and updated grading, light accents, and motion by scene. Keep brighter highlights at the edges for easier lyric reading. The original renderer remains available with **Enhanced lighting & detail** off.
+- **Desktop preview:** The Windows setup EXE and both Mac DMGs are built together. [Find preview downloads on GitHub Releases](https://github.com/holyspider/sanctuary-motion/releases). Preview builds are not signed public installers.
 
 ## New in 1.4
 
@@ -39,11 +45,11 @@ The Weather collection adds Rainy Window, Winter Pines, Valley Fog, Rain on the 
 
 ### Desktop update notices
 
-Install 1.3 manually once. Packaged preview builds check the public GitHub repository at startup and every six hours. **Updates → Check for Updates** checks immediately. Automatic notices wait for the studio to be in focus and out of fullscreen, with no export running. Dismissing a version silences its automatic prompt for this session.
+Install an updater-enabled desktop build manually once. Packaged preview builds check the public GitHub repository at startup and every six hours. **Updates → Check for Updates** checks immediately. Automatic notices wait for the studio to be in focus and out of fullscreen, with no export running. Dismissing a version silences its automatic prompt for this session.
 
 Preview builds link to stable GitHub releases or newer successful main-branch desktop previews with an unexpired installer for your platform. GitHub may require sign-in for preview downloads. They never launch an installer. Browser-only sessions have no updater. Signed builds retain the verified release channel and require confirmation before installation.
 
-For a new preview, bump the package and lockfile versions, workflow run name and DMG filename together. For a stable release, use a version tag such as `v1.4.0`. GitHub checks send normal network request metadata to GitHub. No footage, artwork or settings are sent.
+For a new preview, bump the package and lockfile versions, workflow run name, and workflow PREVIEW_VERSION together. The build keeps the per-platform artifacts for in-app preview notices and publishes direct downloads as a separate prerelease. For a stable release, use a version tag such as `v1.4.0`. GitHub checks send normal network request metadata to GitHub. No footage, artwork or settings are sent.
 
 ## Radiance collection
 

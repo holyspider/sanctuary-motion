@@ -60,12 +60,16 @@ const PackStudio = (() => {
  const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
  function render(ctx,w,h,t,c,level,l,U,s){
   const {glow,rgba}=U, a=clamp(level), d=s.v0,z=s.v1,b=s.v2,f=s.v3,k=s.v4;
+  const upgraded=l.remaster!==false;
   if(a<=0)return;
   const A=a*(.14+.88*b), q=Math.min(w,h), n=Math.round(3+d*13), scale=.62+z*.78, layout=s.layout,
    R=j=>rnd(l.seed,j), shape=l.shape, c2=hex(l.second||l.accent), c3=c.map((v,i)=>Math.round(mix(v,c2[i],.5)));
   const sw=j=>j%3===0?c2:j%3===1?c:c3;
   const g=(x,y,rx,ry,col,op)=>glow(ctx,x,y,Math.max(.01,rx),Math.max(.01,ry),col,op);
   const phase=i=>t+TAU*R(i);
+  const bias=R(81), winding=TAU*R(83), turn=R(84)<.5?-1:1, speed=R(85)>.73?2:1;
+  const close=i=>.52+.93*R(i*19+601);
+  const pulse=i=>upgraded?Math.sin(phase(i)+.21*Math.sin(2*t+winding))*f:0;
   function place(i,drift=f){
    const u=R(i*9+1), v=R(i*9+2), r=R(i*9+3);let x=u,y=v;
    if(layout===0){if(r<.5)x=u<.5?u*.60:.70+(u-.5)*.60;else y=v<.5?v*.60:.70+(v-.5)*.60;}
@@ -74,7 +78,12 @@ const PackStudio = (() => {
    else if(layout===3)y=v*.42;
    else if(layout===4){x=(R(450)<.5?.10:.48)+u*.41;y=.08+v*.85;}
    else y=.20+.64*x+(v-.5)*.43;
-   return [w*(x+.094*drift*Math.sin(phase(i*9+4))),h*(y+.102*drift*Math.cos(phase(i*9+5)))];
+   if(!upgraded)return [w*(x+.094*drift*Math.sin(phase(i*9+4))),h*(y+.102*drift*Math.cos(phase(i*9+5)))];
+   const p=phase(i*9+4), d0=close(i)*drift, bank=Math.sin(t*speed+winding), taper=Math.cos(p+winding*.4);
+   const along=turn*d0*((.060+.073*bias)*Math.sin(p)+.031*bank), cross=d0*(.065*taper+.024*Math.cos(2*t+winding));
+   if(layout===5)return [w*(x+along),h*(y+along*.62+cross*.58)];
+   if(layout===1)return [w*(x+along*.62),h*(y+cross+along*.56)];
+   return [w*(x+along+cross*.18),h*(y+cross)];
   }
   const point=(x,y,r,col,op)=>{
    ctx.fillStyle=rgba(col,op);ctx.beginPath();ctx.arc(x,y,Math.max(.35,r),0,TAU);ctx.fill();
@@ -98,11 +107,16 @@ const PackStudio = (() => {
   switch(l.family){
   case 'bokeh':
    for(let i=0;i<n*2;i++){
-    const [x,y]=place(i), col=sw(i), r=q*scale*(.008+(.118+.077*k)*R(i+211)**2);
+    const [x,y]=place(i), col=sw(i), aperture=pulse(i+211),r=q*scale*(.008+(.118+.077*k)*R(i+211)**2)*(1+.23*aperture);
     const alpha=A*diminish(x,y)*(.15+.61*R(i+310))*(.9+.1*f*Math.cos(phase(i+145)));
     g(x,y,r*(1.2+.9*k),r*(1.2+.9*k),col,alpha*.72);
     if(i%3!==shape%3||k>.65)ellipse(x,y,r,r*(.73+.22*R(86+i)),R(67+i),0,TAU,col,alpha*(.20+.39*k),q*(.0012+.003*k));
     if(shape%2&&i%3===0)point(x-r*.23,y-r*.18,r*.25,col,alpha*.3);
+    if(upgraded&&i%3===0){
+     const tint=sw(i+1), tilt=R(i+180)*TAU, start=tilt+.52*aperture;
+     ellipse(x,y,r*(.89+.14*k),r*.91,tilt,start,start+TAU*(.26+.20*bias),tint,alpha*(.39+.28*k),q*.0018);
+     g(x-r*.35,y-r*.31,r*.58,r*.41,tint,alpha*.42);
+    }
    }
    break;
   case 'bloom':
@@ -110,7 +124,10 @@ const PackStudio = (() => {
     const [x,y]=place(i), col=sw(i), opacity=A*(.22+.4*R(i+28))*diminish(x,y);
     const rr=q*scale*(.16+.54*R(i+78));
     g(x,y,rr*(1.0+1.4*k),rr*(.75+.35*R(i+87)),col,opacity);
-    if((i+shape)%3===0)g(x+rr*.17,y-rr*.15,rr*.33,rr*.42,sw(i+1),opacity*(.28+.26*k));
+    if((i+shape)%3===0){
+     g(x+rr*.17,y-rr*.15,rr*.33,rr*.42,sw(i+1),opacity*(.28+.26*k));
+     if(upgraded)g(x+rr*(.23+.27*pulse(i+827)),y+rr*.20,rr*(.77+.22*bias),rr*.27,col,opacity*.52);
+    }
    }
    break;
   case 'rays':
@@ -135,13 +152,22 @@ const PackStudio = (() => {
     for(let j=0;j<=35;j++){
      const u=j/35;
      const slope=layout===5?.38*(u-.5):layout===1?.17*Math.cos(u*TAU):0;
-     const wave=(.043+.13*k)*scale*Math.sin((3.6+shape*2.0)*u+row*.49+f*Math.sin(p))+
-      (.019+.065*k)*Math.sin((13.8+shape*1.2)*u-row*.24+f*1.7*Math.cos(p));
+     const amp=upgraded?(.84+.29*bias):1, swing=upgraded?.39*f*Math.sin(2*t+u*4+winding)*far:0;
+     const widthWave=upgraded?.88+.28*(1-Math.abs(2*u-1)):1;
+     const wave=(.043+.13*k)*scale*amp*widthWave*Math.sin((3.6+shape*2.0)*u+row*.49+f*Math.sin(p)+swing)+
+      (.019+.065*k)*Math.sin((13.8+shape*1.2)*u-row*.24+f*1.7*Math.cos(p)+swing*1.7);
      points.push([(-.18+1.36*u)*w,y+h*(wave+slope)]);
     }
     const width=q*scale*(water?.001+.006*far:silk?.050+.065*k:.077+.088*k);
     line(points,col,opacity,width);
     if(!water||row%3===0)line(points.map(([x,y])=>[x,y-width*.19]),sw(row+1),opacity*.51,width*.15);
+    if(upgraded&&row%3===shape%3){
+     const tilt=water?-.14:(.095-.18*bias), shift=width*(water?.20:.32);
+     const hi=points.map(([x,y],i)=>[x,y-shift+i/35*shift*tilt]);
+     const shade=ctx.createLinearGradient(0,y,w,y+h*.09), spec=opacity*(.42+.13*pulse(row+129));
+     shade.addColorStop(0,rgba(c,0));shade.addColorStop(.18,rgba(c,spec));shade.addColorStop(.56,rgba(c2,spec*.75));shade.addColorStop(1,rgba(c2,0));
+     ctx.beginPath();hi.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=shade;ctx.lineWidth=Math.max(.4,q*(water?.0014:.0026));ctx.stroke();
+    }
    }
    break;}
   case 'horizon':
@@ -152,9 +178,13 @@ const PackStudio = (() => {
    const Y=base-.20+f*.024*Math.sin(p), rx=q*scale*(.15+.22*k);
    g(w*X,h*Y,rx*2.8,rx*1.8,c,A*.68);
    g(w*X,h*Y,rx*.48,rx*.48,c2,A*.64);
+   if(upgraded){
+    const hazeX=w*(X+(.19+.16*bias)*pulse(292)), hazeY=h*(base+.052*pulse(299)), edge=rx*(.38+.09*pulse(288));
+    g(hazeX,hazeY,rx*3.7,edge,c2,A*.52);g(w*(1-X),h*(base-.05),rx*3.05,edge*.56,c,A*.36);
+   }
    const contours=3+Math.round(d*7);
    for(let j=0;j<contours;j++){
-    const ridge=[], y=h*(base+j*.035-(contours-1)*.017), slide=f*Math.sin(phase(41+j))*.19;
+    const ridge=[], y=h*(base+j*.035-(contours-1)*.017+(upgraded?.019*pulse(j+144)*j/contours:0)), slide=f*Math.sin(phase(41+j))*(upgraded?.29+bias*.11:.19);
     for(let i=0;i<=36;i++){const u=i/36;
      const small=(shape+3)*u*3.45+j*1.6, broad=(shape+2.7)*u*1.32+j*.47;
      ridge.push([w*u,y+h*(layout===5?.24*(u-.5):0)+q*scale*(.035+.057*k)*(Math.sin(broad+slide)+(.21+.41*k)*Math.sin(small+slide*.55))]);
@@ -180,19 +210,22 @@ const PackStudio = (() => {
   case 'garden':
   case 'motif':
    for(let i=0;i<n;i++){
-    const [x,y]=place(i), p=phase(i+45), length=q*scale*(.065+.29*R(115+i));
-    const col=sw(i), op=A*diminish(x,y)*(.35+.55*R(i+39)), twist=(R(149+i)-.5)*1.4+f*.42*Math.sin(p);
+    const [x,y]=place(i), p=phase(i+45), depth=upgraded?.83+.46*close(i):1, length=q*scale*(.065+.29*R(115+i))*depth;
+    const col=sw(i), op=A*diminish(x,y)*(.35+.55*R(i+39)), twist=(R(149+i)-.5)*1.4+f*(upgraded?.49:.42)*Math.sin(p)+(upgraded?.16*pulse(i+577):0);
     ctx.save();ctx.translate(x,y);ctx.rotate(twist);
     if(l.family==='garden'){
      const buds=3+Math.round(k*8), stemWidth=q*scale*.003;
      line([[0,0],[length*.10,-length*.58],[0,-length]],col,op,stemWidth);
+     if(upgraded&&i%3===1)g(length*.12,-length*.61,length*.33,length*.52,sw(i+1),op*.32);
      for(let j=0;j<buds;j++){
       const u=(j+1)/(buds+1), lx=Math.sin(u*Math.PI)*length*(.035+.14*k), ly=-u*length, dir=j%2?1:-1;
+      const wing=upgraded?1+.31*pulse(i*11+j+37):1;
       ctx.beginPath();ctx.moveTo(lx*.16,ly);
-      ctx.quadraticCurveTo(lx*1.9*dir,ly+length*.035,lx*dir,ly-length*.24);
+      ctx.quadraticCurveTo(lx*1.9*dir*wing,ly+length*.035,lx*dir*wing,ly-length*.24);
       ctx.quadraticCurveTo(lx*.67*dir,ly-length*.14,lx*.16,ly);
       ctx.fillStyle=rgba(sw(i+j),op*(.49+.28*u));ctx.fill();
-      if((j+shape)%3===0)g(lx*dir,ly-length*.20,length*.18,length*.15,sw(i+j),op*.54);
+      if((j+shape)%3===0)g(lx*dir*wing,ly-length*.20,length*.18,length*.15,sw(i+j),op*.54);
+      if(upgraded&&j%2===0)line([[lx*.16,ly],[lx*.64*dir*wing,ly-length*.14]],sw(i+j+1),op*.39,stemWidth*.56);
      }
     }else{
      const r=length*(.43+.35*k), corners=shape===1?4:shape===2?6:shape===3?3:8;
@@ -214,9 +247,19 @@ const PackStudio = (() => {
      const radius=rr*(.38+R(200+i*denom+j)*(.36+.72*k))*(1+f*.065*Math.cos(p+j*.35));
      return [x+offset+Math.cos(angle)*radius*(1.05+R(i+26)*.7),y-offset*.34+Math.sin(angle)*radius];
     });
-    polygon(outline(0),col,op,ink?0:q*.0009);
+    if(ink&&upgraded){
+     // A wet contour is smooth; paper retains its cut, angular silhouette.
+     const points=outline(0), wet=ctx.createRadialGradient(x,y,0,x,y,rr*1.94);
+     wet.addColorStop(0,rgba(sw(i+1),op*.31));wet.addColorStop(.41,rgba(col,op*.34));
+     wet.addColorStop(.76,rgba(col,op*.84));wet.addColorStop(1,rgba(sw(i+1),0));
+     ctx.beginPath();
+     const midpoint=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5];ctx.moveTo(...midpoint(points.at(-1),points[0]));
+     points.forEach((u,i)=>ctx.quadraticCurveTo(...u,...midpoint(u,points[(i+1)%points.length])));ctx.closePath();
+     ctx.fillStyle=wet;ctx.fill();ctx.lineWidth=Math.max(.31,q*.00085);ctx.strokeStyle=rgba(col,op*(.32+.41*k));ctx.stroke();
+    }else polygon(outline(0),col,op,ink?0:q*.0009);
     if(ink){g(x,y,rr,rr*.72,col,op*.5);
-     polygon(outline(rr*.16*(1+k)),sw(i+1),op*.51);
+     if(!upgraded)polygon(outline(rr*.16*(1+k)),sw(i+1),op*.51);
+     else g(x+rr*(.21+.24*pulse(i+467)),y-rr*.18,rr*.64,rr*.35,sw(i+1),op*.51);
     }else line([[x-rr*.65,y-rr*.14],[x+rr*.76,y+rr*.33]],sw(i+1),op*.76,q*(.004+.008*k));
    }
    for(let i=0;i<n*(ink?6:11);i++){
@@ -236,6 +279,10 @@ const PackStudio = (() => {
      const points=Array.from({length:verts},(_,j)=>{const angle=j/verts*TAU, r=rr*(.67+.65*R(280+i*verts+j));return [r*Math.cos(angle),r*Math.sin(angle)*(.48+.83*k)];});
      polygon(points,col,op*.58,q*scale*.0024);line([[0,0],points[0],points[1]],sw(i+1),op*.92,q*.0023);
      if((i+shape)%3===0)g(rr*.13,-rr*.10,rr*.84,rr*.53,sw(i+1),op*.48);
+     if(upgraded){
+      const f0=.52+.25*pulse(i+562), p0=points[1],p1=points[2], tilt=1+shape*.06;
+      line([[p0[0]*f0,p0[1]*f0],[p1[0]*tilt,p1[1]*tilt]],sw(i+2),op*.86,q*.0016);
+     }
     }else{
      const wide=rr*(1.03+1.91*k)*(.71+.45*R(i+60)), tall=rr*(i%3&&shape%2?.51:1.3);
      ctx.fillStyle=rgba(col,op*.38);ctx.fillRect(-wide/2,-tall/2,wide,tall);
@@ -254,6 +301,12 @@ const PackStudio = (() => {
     const op=A*diminish(x,y)*(.19+.52*R(i+432)), len=q*scale*(.012+.10*k)*(.43+R(i+97));
     const ang=shape%2===0?0:Math.PI/2, dx=len*Math.cos(ang),dy=len*Math.sin(ang);
     line([[x,y],[x+dx,y+dy]],col,op,q*scale*(.0018+.0044*k));
+    if(upgraded&&i%3!==0){
+     const t0=.43+.35*Math.sin(p+speed*t), parity=i%2?1:-1;
+     const x0=x+dx*t0,y0=y+dy*t0;
+     line([[x0,y0],[x0+dy*.32*parity+dx*.16,y0-dx*.32*parity+dy*.16]],sw(i+1),op*.76,q*scale*.00165);
+     if(i%5===0){g(x0,y0,len*.28,len*.28,sw(i+1),op*.65);point(x0,y0,q*.0029,sw(i+1),op*.95);}
+    }
     if(i%3===0)g(x,y,len*.44,len*.44,sw(i+1),op*.66);
     point(x,y,q*scale*.0038,col,op*.87);
    }
@@ -262,26 +315,38 @@ const PackStudio = (() => {
    for(let i=0;i<n;i++){
     const [x,y]=place(i%3), p=phase(93+i), col=sw(i), amp=A*diminish(x,y)*(.25+.51*R(i+318));
     const radius=q*scale*(.09+.44*(i+1)/n), rx=radius*(1.04+.43*k),ry=radius*(.30+.75*k), angle=(R(i+41)-.5)*1.9+f*.36*Math.sin(p);
-    const start=R(i+89)*TAU+f*.58*Math.cos(p);
+    const start=R(i+89)*TAU+f*.58*Math.cos(p)+(upgraded?.25*pulse(i+333):0);
     ellipse(x,y,rx,ry,angle,start,start+TAU*(.58+.12*k+.08*shape),col,amp,q*(.0017+.004*k));
     if(i%3!==0){
      const beta=start+TAU*(.18+R(i+81)*.38)+f*.73*Math.sin(p);
      const X=rx*Math.cos(beta),Y=ry*Math.sin(beta), px=x+X*Math.cos(angle)-Y*Math.sin(angle),py=y+X*Math.sin(angle)+Y*Math.cos(angle);
      g(px,py,q*.062*scale,q*.062*scale,col,amp*.84);point(px,py,q*.0038*scale,sw(i+1),amp*.85);
+     if(upgraded)ellipse(x,y,rx*1.015,ry*1.015,angle,beta-.17,beta+.11,sw(i+2),amp*.70,q*.00145);
     }
    }
    break;
   case 'weather':
   case 'spark': {
    const mist=l.family==='weather';
-   if(mist)for(let i=0;i<n;i++){const [x,y]=place(i), rr=q*scale*(.075+.28*R(i+177));g(x,y,rr*(1.77+.88*k),rr*.49,sw(i),A*diminish(x,y)*.23);}
+   if(mist)for(let i=0;i<n;i++){
+    const [x,y]=place(i), rr=q*scale*(.075+.28*R(i+177));
+    g(x,y,rr*(1.77+.88*k),rr*.49,sw(i),A*diminish(x,y)*.23);
+    if(upgraded&&i%2===0){const wave=pulse(i+376);g(x+rr*(.39+.44*wave),y-rr*.31,rr*1.6,rr*.38,sw(i+1),A*diminish(x,y)*(.22+.10*wave));}
+   }
    for(let i=0;i<n*(mist?5:10);i++){
-    const [x,y]=place(i+38), p=phase(i+296), col=sw(i), r=q*scale*(.0007+(.005+.010*k)*R(i+239)**3);
+    const [x,y]=place(i+38), p=phase(i+296), col=sw(i), r=q*scale*(.0007+(.005+.010*k)*R(i+239)**3)*(upgraded?1.02+.2*pulse(i+111):1);
     const op=A*diminish(x,y)*(.18+.63*R(i+84))*(1-.38*f*(.5+.5*Math.sin(p)));
     if(mist&&shape%2===0)line([[x,y],[x+r*.8,y+r*(1.8+3*k)]],col,op,r*.6);
     else if(!mist&&shape%2===0&&i%4===0)polygon([[x-r,y],[x,y-r*1.5],[x+r,y],[x,y+r*1.5]],col,op);
     else point(x,y,r,col,op);
-    if(i%19===0)g(x,y,r*5.1,r*5.1,sw(i+1),op*.83);
+    if(i%19===0){
+     g(x,y,r*5.1,r*5.1,sw(i+1),op*.83);
+     if(upgraded&&!mist){
+      const flicker=.36+.33*pulse(i+790), lens=r*(2.7+1.7*bias);
+      line([[x-lens,y],[x+lens,y]],sw(i+1),op*flicker,q*.0011);
+      line([[x,y-lens*.63],[x,y+lens*.63]],sw(i+1),op*flicker,q*.00079);
+     }
+    }
    }
    break;}
   }

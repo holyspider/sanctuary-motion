@@ -1,5 +1,5 @@
 name: Desktop preview
-run-name: Sanctuary Motion 1.4.0
+run-name: Sanctuary Motion 1.5.0
 on:
   workflow_dispatch:
   push:
@@ -7,6 +7,8 @@ on:
     paths: ['.github/workflows/desktop-preview.yml', 'checks/desktop-propresenter.test.cjs']
 permissions:
   contents: read
+env:
+  PREVIEW_VERSION: 1.5.0
 jobs:
   build:
     strategy:
@@ -21,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node -e "if (require('./package.json').version !== process.env.PREVIEW_VERSION) process.exit(1)"
       - run: npm ci
       - run: node --test "checks/*.test.cjs"
       - if: runner.os == 'Windows'
@@ -41,7 +44,7 @@ jobs:
             codesign --verify --deep --strict "$app"
             lipo "$app/Contents/MacOS/Sanctuary Motion" -verify_arch "${arch/x64/x86_64}"
             ln -s /Applications "$stage/Applications"
-            dmg="test-build/Sanctuary-Motion-1.4.0-mac-$arch.dmg"
+            dmg="test-build/Sanctuary-Motion-${PREVIEW_VERSION}-mac-$arch.dmg"
             hdiutil create -volname 'Sanctuary Motion' -srcfolder "$stage" -format UDZO "$dmg"
             hdiutil verify "$dmg"
           done
@@ -63,3 +66,37 @@ jobs:
           name: installer-${{ runner.os }}
           if-no-files-found: error
           path: test-build/*.exe
+  publish-preview:
+    # Keep test builds out of the stable in-app update feed.
+    if: github.repository == 'holyspider/sanctuary-motion' && github.ref == 'refs/heads/main'
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Publish the verified test installers as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd downloads
+          tag="preview-v${PREVIEW_VERSION}"
+          win="Sanctuary-Motion-${PREVIEW_VERSION}-Windows-Setup.exe"
+          arm="Sanctuary-Motion-${PREVIEW_VERSION}-mac-arm64.dmg"
+          intel="Sanctuary-Motion-${PREVIEW_VERSION}-mac-x64.dmg"
+          test -s "$win" && test -s "$arm" && test -s "$intel"
+          sha256sum "$win" "$arm" "$intel" > SHA256SUMS.txt
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::This preview tag already has a release; published installers will not be overwritten."
+            exit 0
+          fi
+          note="Original worship backdrops, including the Cinematic photo collection. This is a test build: Windows is unsigned, and macOS builds are ad hoc signed and not Apple-notarized. System security may block installation. This release does not enable automatic installation of updates."
+          gh release create "$tag" "$win" "$arm" "$intel" SHA256SUMS.txt \
+            --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Sanctuary Motion ${PREVIEW_VERSION} Preview" --notes "$note"

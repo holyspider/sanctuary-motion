@@ -33,17 +33,19 @@ const Weather=(()=>{
   const {rgba,glow}=U,R=random,q=Math.min(w,h),bg=rgb(l.bg),b=rgb(l.second);
   const {v0:d,v1:z,v2:e,v3:f,v4:k,layout}=options(l,t),p=t/tau;
   const type=l.design, snowy=type==='pines', storm=type==='squall', pond=type==='pond';
-  const white=[247,252,255],ink=[2,7,16], light=a*(.16+.84*e);
+  const white=[247,252,255], light=a*(.16+.84*e);
+  const skyCalm=type==='sun'?.77:storm?.77:type==='fog'?.86:snowy?.90:.97;
+  const azimuth=[.15,.77,.31,.62,.45,.21][looks.findIndex(look=>look.design===type)]||.5;
   const fill=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();};
   const haze=(y,strength)=>glow(ctx,.5*w,y*h,1.1*w,.34*h,c,strength);
   ctx.save();arrange(ctx,w,h,layout);
   if(type==='window'){
-   glow(ctx,.29*w,.29*h,.85*w,h,c,.56*light);
-   glow(ctx,.85*w,.61*h,w*.48,h*.58,b,.78*light);
+   glow(ctx,w*(.25+.09*f*cos(t)),h*(.28+.04*f*sin(2*t)),.76*w,.78*h,c,.53*light);
+   glow(ctx,w*(.86+.034*f*sin(t)),h*(.64+.09*f*cos(t)),w*.49,h*.55,b,.76*light);
    // A distant street. Soft lights change size with the focal plane.
    for(let i=0;i<86;i++){
     const u=R(i),x=w*(u+.009*cos(t+i)),y=h*(.61+(R(i+300)-.5)*(.18+Math.abs(.5-u)*1.23));
-    const r=q*(.009+(.016+.09*k)*R(i+200)**2),color=R(i+100)>.48?b:c;
+    const r=q*(.009+(.016+.102*k)*R(i+200)**2)*(1+.12*f*sin(t+i*.98)),color=R(i+100)>.48?b:c;
     const g=ctx.createRadialGradient(x,y,0,x,y,r);
     const intensity=light*(.18+.62*R(i+400))*(.9+.1*cos(t+i));
     g.addColorStop(0,rgba(color,intensity));g.addColorStop(.68-.35*k,rgba(color,intensity*.92));g.addColorStop(1,rgba(color,0));
@@ -52,18 +54,23 @@ const Weather=(()=>{
    }
   }else{
    const sky=ctx.createLinearGradient(0,0,0,h);
-   sky.addColorStop(0,rgba(b,light*.38));sky.addColorStop(.48,rgba(c,light*.97));sky.addColorStop(1,rgba(b,light*.15));
+   sky.addColorStop(0,rgba(b,light*.38));sky.addColorStop(.44,rgba(c,light*skyCalm));sky.addColorStop(1,rgba(b,light*.15));
    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
    if(type==='fog'||type==='sun'){
-    const x=w*.69,y=h*(.34+.035*sin(t));
-    glow(ctx,x,y,w*.44,h*.53,c,light);fill(x,y,q*.055,rgba(white,light));
+    const x=w*(.73+.058*f*sin(t)),y=h*(.24+.037*sin(t+azimuth));
+    glow(ctx,x,y,w*.37,h*.43,c,light*skyCalm);
+    const disk=ctx.createRadialGradient(x,y,q*.012,x,y,q*(.055+.009*f*cos(t)));
+    disk.addColorStop(0,rgba(white,light*.92));disk.addColorStop(.65,rgba(blend(white,c,.22),light*.85));
+    disk.addColorStop(1,rgba(c,0));fill(x,y,q*(.055+.009*f*cos(t)),disk);
    }
    if(type==='sun'||storm){
-    for(let i=0;i<(storm?78:30+Math.round(112*d));i++){
-     const x=w*(R(i)*1.35-.18+.12*f*cos(t+i%3)), y=h*(.07+.32*R(i+489)+.023*sin(i+t));
-     const r=q*(.06+R(i+972)*.26)*(storm?1:.5+z);
-     glow(ctx,x,y+r*.17,r*1.65,r*.47,b,light*.58);
-     glow(ctx,x,y,r*1.52,r*.44,storm?b:c,light*.5);
+    for(let i=0;i<(storm?52:25+Math.round(87*d));i++){
+     const layer=R(i+367), phase=t+azimuth*6+i*.16;
+     const x=w*(R(i)*1.35-.18+(.06+.12*layer)*f*cos(phase)), y=h*(.035+.31*R(i+489)+(.015+.037*layer)*f*sin(phase));
+     const r=q*(.06+R(i+972)*.28)*(storm?1:.5+z), center=Math.exp(-((x/w-.5)**2/.11+(y/h-.49)**2/.13));
+     const tone=light*(.76-.36*center);
+     glow(ctx,x,y+r*.18,r*1.89,r*.49,b,tone*(.23+.20*layer));
+     glow(ctx,x+r*.32,y-r*.02,r*1.36,r*.33,storm?b:c,tone*(.20+.18*layer));
     }
    }
    if(!l.overlay){
@@ -114,9 +121,25 @@ const Weather=(()=>{
      water.addColorStop(0,rgba(blend(bg,b,.48),a));water.addColorStop(1,rgba(bg,a));
      ctx.fillStyle=water;ctx.fillRect(0,h*.56,w,h*.44);ctx.globalCompositeOperation='screen';
     }
-    for(let i=0;i<410;i++){
-     const x=w*(R(i)+.016*sin(t+i)),y=h*(.56+.44*R(i+600)**2);
-     ctx.fillStyle=rgba(c,light*.22*R(i+1400));ctx.fillRect(x,y,w*(.01+.073*R(i+1300)),q*.0018);
+    const current=ctx.createLinearGradient(0,.63*h,w,.87*h);
+    current.addColorStop(0,rgba(b,0));current.addColorStop(.24,rgba(b,light*.31));
+    current.addColorStop(.59,rgba(c,light*.49));current.addColorStop(1,rgba(c,0));
+    for(let j=0;j<19;j++){
+     const u=j/18, depth=.27+u*.73, base=.59+.40*u*u;
+     ctx.beginPath();
+     for(let i=0;i<=48;i++){
+      const x=i/48, ripple=(.010+.038*f)*depth*(.73*sin(x*13+j*.45+t)+.27*cos(x*26-2*t+j*.37));
+      i?ctx.lineTo(x*w,(base+ripple)*h):ctx.moveTo(0,(base+ripple)*h);
+     }
+     ctx.lineWidth=Math.max(.49,q*(.0009+.002*u));ctx.strokeStyle=current;ctx.stroke();
+    }
+    // Two pools of reflected light drift at different speeds and depths.
+    glow(ctx,w*(.17+.16*f*sin(t)),h*(.74+.10*f*cos(t)),w*.33,h*.094,b,.32*light);
+    glow(ctx,w*(.73+.23*f*cos(t+.8)),h*(.88+.05*f*sin(2*t)),w*.31,h*.083,c,.28*light);
+    for(let i=0;i<164;i++){
+     const d=R(i+600)**2, x=w*(R(i)+.046*f*sin(t+i)),y=h*(.58+.41*d+f*.010*sin(2*t+i*.37));
+     ctx.fillStyle=rgba(i%3?c:b,light*(.13+.10*sin(t+i))*R(i+1400));
+     ctx.fillRect(x,y,w*(.009+.085*R(i+1300))*d,q*.0018);
     }
     for(let i=0;i<12+Math.round(d*86);i++){
      const u=U.fall(i,4,R(i)),x=w*R(i+98),v=R(i+207),y=h*(.58+.42*v);

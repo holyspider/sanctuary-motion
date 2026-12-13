@@ -4,8 +4,14 @@ const files=Object.freeze({
  'looks.js':'text/javascript; charset=utf-8','catalog-data.js':'text/javascript; charset=utf-8',
  'pack-data.js':'text/javascript; charset=utf-8','pack-looks.js':'text/javascript; charset=utf-8',
  'overlays.js':'text/javascript; charset=utf-8','export-destination.js':'text/javascript; charset=utf-8',
- 'catalog.js':'text/javascript; charset=utf-8','engine.js':'text/javascript; charset=utf-8',
- 'mp4.js':'text/javascript; charset=utf-8','motion.js':'text/javascript; charset=utf-8','texture.js':'text/javascript; charset=utf-8','weather.js':'text/javascript; charset=utf-8','radiance.js':'text/javascript; charset=utf-8','worship.js':'text/javascript; charset=utf-8','studio.js':'text/javascript; charset=utf-8'
+ 'catalog.js':'text/javascript; charset=utf-8','engine.js':'text/javascript; charset=utf-8','cinematic.js':'text/javascript; charset=utf-8',
+ 'mp4.js':'text/javascript; charset=utf-8','motion.js':'text/javascript; charset=utf-8','texture.js':'text/javascript; charset=utf-8','weather.js':'text/javascript; charset=utf-8','radiance.js':'text/javascript; charset=utf-8','worship.js':'text/javascript; charset=utf-8','studio.js':'text/javascript; charset=utf-8',
+ 'cinematic/cedar-morning.jpg':'image/jpeg','cinematic/stillwater-valley.jpg':'image/jpeg',
+ 'cinematic/desert-mercy.jpg':'image/jpeg','cinematic/midnight-tide.jpg':'image/jpeg',
+ 'cinematic/winter-chapel.jpg':'image/jpeg','cinematic/window-of-light.jpg':'image/jpeg',
+ 'cinematic/waterfall-amen.jpg':'image/jpeg','cinematic/desert-night.jpg':'image/jpeg',
+ 'cinematic/ember-candles.jpg':'image/jpeg','cinematic/gilded-pigment.jpg':'image/jpeg',
+ 'cinematic/meadow-benediction.jpg':'image/jpeg','cinematic/violet-silk.jpg':'image/jpeg'
 });
 const policy="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 function assetFrom(url,method){

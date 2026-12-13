@@ -158,8 +158,11 @@ function render(ctx,w,h,t,c,a,scene,U){
    }
   }
   if(v===2){
-   const cx=w*.46,cy=h*.39+(Math.sin(t)*.014*h);
-   radial(cx,cy,w*.66,h*.50,c,.84);radial(cx,cy,q*.16,q*.16,c,.94);
+   const premium=scene.remaster!==false;
+   const cx=w*(premium?.69+.042*Math.cos(t):.46),cy=h*.39+(Math.sin(t)*(premium?.029:.014)*h);
+   radial(cx,cy,w*.66,h*.50,c,premium?.72:.84);radial(cx,cy,q*.16,q*.16,c,.94);
+   if(premium){const rose=palette(c,2);radial(w*(.57+.077*Math.sin(t)),h*.59,w*.56,h*.17,rose,.44);
+    streak(w*.29,h*(.49+.034*Math.cos(2*t)),w*.39,h*.046,-.14,rose,.35);}
    ctx.globalCompositeOperation='source-over';
    for(let j=0;j<5;j++){
     ctx.beginPath();

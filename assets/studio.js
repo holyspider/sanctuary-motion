@@ -13,7 +13,7 @@ for(const id of rangeIds){
 }
 MotionStudio.palettes.forEach(([label],i)=>{const option=document.createElement('option');option.textContent=label;option.value=i;$('palette').append(option);});
 $('palette').onchange=()=>{const v=$('palette').value;if(v==='')return;const p=MotionStudio.palettes[+v];$('bg').value=p[1];$('accent').value=p[2];if(p[3]&&assets[selected].second)$('second').value=p[3];refresh();};
-const assets=Engine.looks, finishLooks=assets.filter(l=>l.kind!=='media'), finishById=new Map(finishLooks.map(l=>[l.id,l])), filters=['All','Favorites',Weather.category,Radiance.category,WorshipStudio.category,'Studio Originals',...CatalogStudio.categories,...ExtraStudio.categories], cards=[];
+const assets=Engine.looks, finishLooks=assets.filter(l=>!['media','cinematic'].includes(l.kind)), finishById=new Map(finishLooks.map(l=>[l.id,l])), filters=['All','Favorites',CinematicStudio.category,Weather.category,Radiance.category,WorshipStudio.category,'Studio Originals',...CatalogStudio.categories,...ExtraStudio.categories], cards=[];
 const boolKey=k=>k==='remaster'||k==='showText'||k==='titleOn'||k==='clipReverse'||k==='countdownOn'||k==='lowerThirdOn';
 const effectDefs=Engine.effects;
 const hasExtra=e=>Array.isArray(e.controls);
@@ -50,7 +50,7 @@ function syncOverlayControls(){
 }
 function persist(){try{saveAppearance();let p={selected,selectedId:assets[selected].id,fx,lookState,appearanceState,finishes};for(const k of keys)p[k]=boolKey(k)?$(k).checked:$(k).value;localStorage.setItem('sunday-motion-v1',JSON.stringify(p));}catch{}}
 function refresh(save=true){
- settings=snapshot();$('remasterRow').hidden=['weather','media'].includes(settings.kind);const [w,h]=getSize(),scale=Math.min(960/w,670/h,1),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+ settings=snapshot();$('remasterRow').hidden=['weather','media','cinematic'].includes(settings.kind);const [w,h]=getSize(),scale=Math.min(960/w,670/h,1),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
  if(preview.width!==cw)preview.width=cw;if(preview.height!==ch)preview.height=ch;
  $('secondField').hidden=!assets[selected].second;$('current').textContent=settings.name;$('lookDetail').textContent=settings.detail;$('mirrorRow').hidden=true;$('intValue').value=settings.strength+'%';$('dimValue').value=settings.shade+'%';
  const loop=MotionStudio.phasePlan(0,settings),falling=MotionStudio.steady(settings);
@@ -118,12 +118,23 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#look-library')ope
 wideDesk.addEventListener?.('change',syncDocks);
 syncDocks();
 function goToSettings(){openDock('inspector');activateTab('look',!wideDesk.matches);$('lookSettingsPanel').open=true;}
-function choose(i){if(busy)return;saveAppearance();selected=i;restoreAppearance(assets[i]);phase=0;buildLookSettings();refresh();seekPreview();goToSettings();}
+function prepareCinematicPreview(){
+ const l=assets[selected];if(l.kind!=='cinematic'||CinematicStudio.loaded(l))return;
+ status('Loading '+l.name+'…');
+ void CinematicStudio.load(l).then(()=>{
+  if(assets[selected]===l&&!busy){status(l.name+' ready.');paint();}
+ }).catch(error=>{if(assets[selected]===l&&!busy)status(error.message);});
+}
+function choose(i){if(busy)return;saveAppearance();selected=i;restoreAppearance(assets[i]);phase=0;buildLookSettings();refresh();prepareCinematicPreview();seekPreview();goToSettings();}
 const thumbs=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){paintThumb(e.target);thumbs.unobserve(e.target);}},{root:$('lookScroll'),rootMargin:'200px'}):null;
 function paintThumb(icon){const item=assets[+icon.dataset.look];
+ if(item.kind==='cinematic'&&!CinematicStudio.loaded(item)){
+  void CinematicStudio.load(item).then(()=>paintThumb(icon)).catch(()=>{icon.parentElement.title='Photo file could not be loaded: '+item.name;});
+  return;
+ }
  const c=icon.getContext('2d',{alpha:false});Engine.draw(c,icon.width,icon.height,.16,{...item,shade:20,remaster:$('remaster').checked});
  if(item.kind==='media'){c.fillStyle=item.accent;c.font='38px system-ui';c.textAlign='center';c.fillText('▶',icon.width/2,icon.height*.63);}}
-const galleryRank=l=>l.kind==='weather'?-2:l.kind==='radiance'?-1:l.kind==='media'?0:l.kind==='worship-art'?1:l.kind==='studio'?2:l.kind?3:4;
+const galleryRank=l=>l.kind==='cinematic'?-3:l.kind==='weather'?-2:l.kind==='radiance'?-1:l.kind==='media'?0:l.kind==='worship-art'?1:l.kind==='studio'?2:l.kind?3:4;
 const galleryOrder=assets.map((_,i)=>i).sort((a,b)=>galleryRank(assets[a])-galleryRank(assets[b])||a-b);
 for(const i of galleryOrder){
  const item=assets[i];
@@ -268,6 +279,7 @@ async function exportStill(destination='download'){
  if(s.kind==='media'&&!s.clip){status('Choose a local video file first.');return;}
  stopSignal=false;setBusy(true);progress(0);
  try{
+  await CinematicStudio.load(s);testCancel();
   compose(canvas.getContext('2d',{alpha:false}),w,h,backdropPhase(s),s,countdownElapsed);
   const blob=await pngBlob(canvas);testCancel();
   const result=await ExportDestination.save(blob,fileName(s,size,'png'),destination,download);
@@ -366,6 +378,7 @@ async function exportVideo(destination='download'){
  const s=snapshot(),size=ServiceOverlays.videoSize(getSize(),s.countdownOn),canvas=makeCanvas(size);
  stopSignal=false;setBusy(true);progress(0);status(s.countdownOn?'Rendering five minutes of countdown video…':'Rendering your motion loop…');
  try{
+  await CinematicStudio.load(s);testCancel();
   let out;try{out=await encodeMP4(canvas,s);}catch(e){if(e.name==='AbortError')throw e;progress(0);out=await record(canvas,s,destination==='propresenter');}
   testCancel();const result=await ExportDestination.save(out.blob,fileName(s,size,out.ext),destination,download);progress(1);
   if(result.kind==='download')status(s.countdownOn?out.ext.toUpperCase()+' countdown exported. Play it once, not on loop.':out.ext==='mp4'?'MP4 exported. Import it and turn on Loop in your playback software.':'WebM exported. Use it in OBS, or use an MP4-capable browser for ProPresenter.');
@@ -481,4 +494,4 @@ for(const key of ['trimStart','trimEnd','clipFit','clipReverse'])$(key).addEvent
 });
 restoreAppearance(assets[selected]);buildLookSettings();buildFinishes();
 proExport=ExportDestination.mount({root:$('proPresenterExport'),start:kind=>({video:exportVideo,still:exportStill,lowerThird:exportLowerThird}[kind])('propresenter'),isBusy:()=>busy,lowerThirdAvailable:()=>!$('lowerThirdPNG').hidden,onStatus:status});
-if($('countdownOn').checked)playing=false;refresh(false);requestAnimationFrame(animate);
+if($('countdownOn').checked)playing=false;refresh(false);prepareCinematicPreview();requestAnimationFrame(animate);

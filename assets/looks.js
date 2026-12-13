@@ -22,7 +22,7 @@ make('ocean-horizon','Ocean Horizon','Nature','#071a27','#80e2cd','Water reflect
 make('mountain-dawn','Mountain Dawn','Nature','#201125','#ffc08d','Layered ridges under a soft sunrise','weather',2,71),
 make('snowfall','Snowfall','Nature','#101d2b','#e4f1ff','Soft snow drifting through twilight','weather',3,80),
 make('stained-glass','Stained Glass','Worship','#10091b','#ffce92','Cathedral glass with a warm moving glow','worship',0,76),
-make('cross-of-light','Cross of Light','Worship','#101423','#fbdeb0','A cross traced in golden light','worship',1,78),
+{...make('cross-of-light','Cross of Light','Worship','#101423','#fbdeb0','A single luminous cross with a sculpted edge and soft light behind it','worship',1,78),loopSeconds:8},
 make('candlelight','Candlelight','Worship','#1a0d15','#ffd08b','Warm candlelight and a quiet open center','worship',2,76),
 make('holographic-refraction','Holographic Refraction','Abstract','#160a25','#df9cf6','Iridescent diagonal panels and reflections','ambient',0,73),
 make('halo','Halo · Classic','Abstract','#0b1429','#8ff6e3','An eclipsed ring with turquoise edge light','ambient',1,73),
@@ -51,6 +51,101 @@ const TAU=Math.PI*2, PI=Math.PI, clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
 function path(ctx,coords){ctx.beginPath();coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
 const polar=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
 const palette=(c,j)=>c.map((v,i)=>Math.floor(v*.55+[[95,52,248],[124,222,191],[252,110,160],[255,188,94],[92,120,244]][(j+20)%5][i]*.45));
+// Author one closed Latin cross outline, then light the material on that surface.
+// The bevel follows the perimeter (including the re-entrant corners); a clipped
+// moving reflection crosses the junction continuously, without overlapping bars.
+function crossArt(ctx,w,h,t,U,o){
+ const {glow,rgba,rand}=U, {x,y,height:H,width:W,thickness:T,c,alt,base,mode}=o;
+ const {sin,cos,PI}=Math, a=o.level, b=o.glow, f=o.travel, q=Math.min(w,h);
+ const glass=mode==='glass', night=mode==='silhouette', candle=mode==='vespers',
+  gold=mode==='rays', illuminated=mode==='light', edge=candle?.3:1;
+ const color=(l,r,k)=>l.map((v,i)=>Math.round(v+(r[i]-v)*k));
+ const tint=color(c,[255,248,233],glass?.6:.48), deep=color(base,alt,glass?.33:.18);
+ const shoulder=-H*(glass?.165:candle?.145:.16), S=T/2, B=W/2, D=H/2;
+ const points=(inset=0)=>[
+  [-S+inset,-D+inset],[S-inset,-D+inset],[S-inset,shoulder-S+inset],[B-inset,shoulder-S+inset],
+  [B-inset,shoulder+S-inset],[S-inset,shoulder+S-inset],[S-inset,D-inset],[-S+inset,D-inset],
+  [-S+inset,shoulder+S-inset],[-B+inset,shoulder+S-inset],[-B+inset,shoulder-S+inset],[-S+inset,shoulder-S+inset]];
+ function shape(inset=0){
+  const p=points(inset), corner=T*(night?.052:glass?.105:.073)*(inset?.72:1);
+  ctx.beginPath();
+  for(let i=0;i<p.length;i++){
+   const v=p[i], prev=p[(i+p.length-1)%p.length], next=p[(i+1)%p.length];
+   const toward=u=>{const d=Math.hypot(u[0]-v[0],u[1]-v[1]);return [v[0]+(u[0]-v[0])*corner/d,v[1]+(u[1]-v[1])*corner/d];};
+   const start=toward(prev), end=toward(next);
+   if(i)ctx.lineTo(...start);else ctx.moveTo(...start);
+   ctx.quadraticCurveTo(v[0],v[1],end[0],end[1]);
+  }
+  ctx.closePath();
+ }
+ const paint=(left,top,right,bottom,stops)=>{
+  const g=ctx.createLinearGradient(left,top,right,bottom);
+  stops.forEach(([at,k,opacity])=>g.addColorStop(at,rgba(k,opacity)));return g;
+ };
+ ctx.save();ctx.translate(x,y);
+ // Distinct atmospheres live behind a stationary object, never painting lines over it.
+ glow(ctx,H*.19*f*sin(t+.47),shoulder+H*.068*f*cos(t),H*(candle?.88:1.09),H*.81,alt,a*b*(night?.73:.40));
+ glow(ctx,-H*.25*f*cos(t+.93),shoulder+H*.10,H*(night?1.01:.76),H*(night?.65:.49),c,a*b*(night?.98:.52));
+ if(gold||illuminated){
+  for(let j=0;j<(gold?12:7);j++){
+   const p=-1.0+j*(gold?.291:.43)+f*.21*sin(t+j*.47);
+   ctx.save();ctx.translate(-B*.10,shoulder);ctx.rotate(p);
+   glow(ctx,H*(.22+.11*rand(j+189)),0,H*(.60+.28*rand(j+9)),T*(.28+.35*rand(j+39)),j%3?c:alt,a*b*(.16+.19*rand(j+321)));
+   ctx.restore();
+  }
+ }
+ if(night){
+  // Broken dusk haze crosses behind the wood, not through its opaque face.
+  for(let j=0;j<6;j++){
+   const spread=rand(j+360), yp=H*(.24+.15*j)+H*.065*f*sin(t+j*.72);
+   glow(ctx,H*(.30*spread+.34*f*cos(t+j)),yp,H*(.42+.31*spread),H*(.035+.04*spread),j%2?alt:c,a*b*(.19+.19*spread));
+  }
+ }
+ if(glass){
+  // Split caustic lobes move to either side of the carved glass.
+  for(const side of [-1,1]){
+   ctx.save();ctx.translate(side*B*.80,shoulder+H*.23*f*sin(t+side));ctx.rotate(side*.49);
+   glow(ctx,0,0,H*.47,H*.083,side<0?c:alt,a*b*.43);ctx.restore();
+  }
+ }
+ const I=T*(glass?.193:gold?.144:night?.12:candle?.14:.11), slant=f*sin(t+.61);
+ ctx.globalCompositeOperation='source-over';
+ if(!o.overlay){ctx.save();ctx.translate(T*.22,T*.23);shape();ctx.fillStyle=rgba(color(base,[0,0,0],.62),a*(night?.61:.35));ctx.fill();ctx.restore();}
+ shape();
+ ctx.fillStyle=night?paint(-B,-D,B,D,[[0,color(deep,c,.31),a*.98],[.42,color(base,c,.14),a*.98],[1,color(base,[0,0,0],.52),a*.98]])
+  :paint(-B,-D,B,D,[[0,tint,a*.94],[.24,c,a*.88],[.62,color(deep,c,.42),a*.94],[1,alt,a*.86]]);
+ ctx.fill();
+ shape(I);
+ ctx.fillStyle=night?paint(-B,-D,B,D,[[0,color(base,c,.12),a],[.47,color(base,[0,0,0],.17),a],[1,color(base,[0,0,0],.67),a]])
+  :glass?paint(-B,-D,B,D,[[0,color(deep,c,.55),a*.92],[.32,color(deep,alt,.59),a*.86],[.62,color(deep,c,.48),a*.88],[1,color(c,alt,.51),a*.90]])
+  :paint(-B,-D,B,D,[[0,tint,a*.96],[.35,color(c,tint,.56),a*.96],[.68,color(deep,c,candle?.55:.70),a*.95],[1,color(deep,c,candle?.35:.49),a*.93]]);
+ ctx.fill();
+ // Subtle incident-side light. No interior strokes tracing either bar.
+ ctx.save();shape(I);ctx.clip();
+ const sweep=H*(.08+.45*slant), sweeps=glass?3:1;
+ ctx.globalCompositeOperation='screen';
+ for(let j=0;j<sweeps;j++){
+  const off=T*j*.62, wy=H*(glass?.105:.23), clean=j===0?tint:j===1?c:alt;
+  ctx.fillStyle=paint(-B,sweep-off-wy,B,sweep+off+wy,[[0,clean,0],[glass?.43:.24,clean,0],[.50,clean,a*b*(night?.067:glass?.60:j?.35:.40)],[glass?.61:.76,clean,0],[1,clean,0]]);
+  ctx.fillRect(-B,-D,W,H);
+ }
+ if(gold||night||candle){
+  // Material texture is deterministic, clipped, and deliberately finer than
+  // the body: aged gold stippling, a wood face, or fine worn bronze.
+  for(let j=0;j<(night?23:105);j++){
+   const px=W*(rand(j*31+21)-.5),py=H*(rand(j*31+143)-.5), v=rand(j*31+67);
+   const pigment=rgba(j%2?c:alt,a*(night?.09:.12)*(v*.65+.35));
+   if(night){ctx.beginPath();ctx.moveTo(px,-D);ctx.bezierCurveTo(px-T*.16,-D*.28,px+T*.22,D*.43,px,D);ctx.strokeStyle=pigment;ctx.lineWidth=T*.024;ctx.stroke();}
+   else{const r=T*(.010+.038*v);ctx.fillStyle=pigment;ctx.fillRect(px,py,r,r);}
+  }
+ }
+ ctx.restore();
+ shape();
+ ctx.lineJoin='round';ctx.lineWidth=Math.max(q*.0009,T*(glass?.063:.032));
+ ctx.strokeStyle=paint(-B,-D,B,D,[[0,tint,a*edge*(night?.69:.83)],[.38,c,a*(night?.26:.39)],[.68,color(deep,alt,.38),a*(night?.44:.49)],[1,alt,a*(night?.40:.66)]]);
+ ctx.stroke();
+ ctx.restore();
+}
 function render(ctx,w,h,t,c,a,scene,U){
  const {glow,rgba,rand}=U,q=Math.min(w,h), v=scene.variant, diag=Math.hypot(w,h), newer=scene.remaster!==false;
  function radial(x,y,rx,ry,cc=c,alpha=.4){glow(ctx,x,y,rx,ry,cc,alpha*a);}
@@ -230,17 +325,8 @@ function render(ctx,w,h,t,c,a,scene,U){
    }
    ctx.restore();radial(cx,cy,w*.71,h*.57,c,.31);
   }
-  if(v===1){
-   const x=w*.53,y=h*.42,fw=q*.045,r=q*.23,pulse=.77+.23*Math.sin(t);
-   streak(x,y+h*.058,r*1.48,fw*.91,PI/2,c,.94*pulse);streak(x,y,r*1.13,fw*.85,0,c,.91*pulse);
-   radial(x,y,w*.67,h*.52,c,.30);
-   if(newer){
-    const tr=h*(.15+.69*(.5+.5*Math.sin(t)));
-    streak(x,tr,h*.21,q*.035,PI/2,c,.77);
-    streak(x+w*.21*Math.cos(t),y,w*.15,q*.025,0,palette(c,3),.64);
-   }
-   for(let j=0;j<10;j++){const p=j*.54+.061*Math.sin(t+j);streak(x+.38*r*Math.cos(p),y+.38*r*Math.sin(p),r*2,fw*.26,p,c,.13);}
-  }
+  if(v===1)crossArt(ctx,w,h,t,U,{mode:'light',x:w*.53,y:h*.49,height:q*.494,width:q*.281,thickness:q*.064,
+   c,alt:palette(c,3),base:[1,3,5].map(n=>parseInt(scene.bg.slice(n,n+2),16)),level:a,glow:.76,travel:.57});
   if(v===2){
    for(let j=0;j<7;j++){const f=j/6,x=(.11+f*.78)*w, y=h*(.78+rand(j*3)*.17), p=.76+.24*Math.sin(t*2+j*1.57);
     radial(x,y,q*(.064+rand(j)*.17),q*.22,c,.73*p);
@@ -396,16 +482,31 @@ function overlay(ctx,w,h,t,c,conf,U){
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.42,'rgba(0,0,0,0)');vg.addColorStop(1,rgba([0,0,0],s*.96));ctx.fillStyle=vg;ctx.fillRect(-2,-2,4,4);ctx.restore();
  }
 }
-function drawTitle(ctx,w,h,c,conf,U){
+function titleLayout(ctx,w,h,conf){
  const title=String(conf.title||'').trim().slice(0,54), sub=String(conf.titleSub||'').trim().slice(0,62);
- if(!conf.titleOn||!title)return;
- const {rgba}=U,q=Math.min(w,h),cx=w*.5,cy=h*({top:.20,center:.50,bottom:.80}[conf.titlePos]||.80);
+ if(!conf.titleOn||!title)return null;
+ const q=Math.min(w,h),cx=w*.5,cy0=h*({top:.20,center:.50,bottom:.80}[conf.titlePos]||.80);
  const size=q*.055*clamp((conf.titleSize||100)/100,.60,1.60),p=q*.040,max=w*.79;
- ctx.save();ctx.font='700 '+size+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- const tw=ctx.measureText(title).width;
- ctx.font='520 '+(size*.56)+'px system-ui, sans-serif';const sw=ctx.measureText(sub).width;
+ ctx.save();ctx.font='700 '+size+'px system-ui, sans-serif';const tw=ctx.measureText(title).width;
+ ctx.font='520 '+(size*.56)+'px system-ui, sans-serif';const sw=ctx.measureText(sub).width;ctx.restore();
  const width=Math.min(w*.95,Math.min(max,Math.max(tw,sw))+p*3.3);
- const band=Math.max(q*.085,size*(sub?2.22:1.55)),x=cx-width/2,tip=q*.037;
+ const band=Math.max(q*.085,size*(sub?2.22:1.55));
+ return {title,sub,q,size,p,max,box:{x:cx-width/2,y:cy0-band/2,w:width,h:band}};
+}
+function titleBounds(ctx,w,h,conf){
+ const layout=titleLayout(ctx,w,h,conf);
+ return layout&&placedTitle(layout,w,h,conf);
+}
+function placedTitle(layout,w,h,conf){
+ if(!conf.placements?.title)return layout.box;
+ const placement=typeof PreviewPlacement==='undefined'?require('./placement.js'):PreviewPlacement;
+ return placement.place(layout.box,w,h,conf.placements.title);
+}
+function drawTitle(ctx,w,h,c,conf,U){
+ const layout=titleLayout(ctx,w,h,conf);if(!layout)return;
+ const {rgba}=U,{title,sub,q,size,p,max}=layout;
+ const {x,y,w:width,h:band}=placedTitle(layout,w,h,conf),cx=x+width/2,cy=y+band/2,tip=q*.037;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  if(conf.titleStyle==='card'){
    ctx.fillStyle='rgba(11,9,17,.89)';ctx.fillRect(x,cy-band/2,width,band);
    ctx.fillStyle=rgba(c,.86);ctx.fillRect(x,cy+band/2-q*.005,width,q*.005);
@@ -418,6 +519,6 @@ function drawTitle(ctx,w,h,c,conf,U){
  if(sub){ctx.font='520 '+(size*.56)+'px system-ui, sans-serif';ctx.globalAlpha=.89;ctx.fillText(sub,cx,cy+size*.43,Math.min(max,width-p));}
  ctx.restore();
 }
-return {categories,looks,oldCats,effects,render,overlay,drawTitle};
+return {categories,looks,oldCats,effects,crossArt,render,overlay,drawTitle,titleBounds,titleLayout};
 })();
 if(typeof module!=='undefined')module.exports=ExtraStudio;

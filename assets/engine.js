@@ -252,7 +252,9 @@ const Engine=(()=>{
    };
    if(buf){buf.ctx.clearRect(0,0,w,h);buf.ctx.save();buf.ctx.globalCompositeOperation='screen';pattern(buf.ctx);buf.ctx.restore();}
    ctx.save();ctx.globalCompositeOperation=Object.hasOwn(catalog.blendModes,f.blend)?f.blend:'screen';ctx.globalAlpha=Math.max(0,Math.min(100,f.mix))/100;
-   if(buf)ctx.drawImage(buf.canvas,0,0);else pattern(ctx);
+   const dx=w*(f.offset?.x||0)/100,dy=h*(f.offset?.y||0)/100;
+   if(buf)ctx.drawImage(buf.canvas,dx,dy);
+   else{ctx.translate(dx,dy);pattern(ctx);}
    ctx.restore();
  }
  texture.overlay(ctx,w,h,t,conf,U);

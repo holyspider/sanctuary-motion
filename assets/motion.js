@@ -67,6 +67,7 @@ function encoding(w,h,fps,mode='high'){
  const level=[[8192,245760,20000000,'28'],[8704,522240,50000000,'2a'],[22080,589824,135000000,'32'],[36864,983040,240000000,'33'],[36864,2073600,240000000,'34']].find(([f,r,b])=>blocks<=f&&rate<=r&&bitrate<=b)?.[3]||'34';
  return {codec:'avc1.4200'+level,bitrate};
 }
+function recommendedSeconds(look){return Math.round(clamp(look?.loopSeconds,3,60,10));}
 function framing(w,h,opts={}){
  const scale=clamp(opts.zoom,65,240,100)/100;
  return {scale,x:(1-scale)*w/2+w*clamp(opts.shiftX,-45,45,0)/100,y:(1-scale)*h/2+h*clamp(opts.shiftY,-45,45,0)/100};
@@ -95,6 +96,6 @@ function paint(ctx,w,h,phase,opts){
  }
  if(opts.titleOn)Engine.banner(ctx,w,h,opts);
 }
-return {ranges,palettes,phasePlan,steady,clipFrames,framing,encoding,paint};
+return {ranges,palettes,phasePlan,steady,clipFrames,framing,recommendedSeconds,encoding,paint};
 })();
 if(typeof module!=='undefined')module.exports=MotionStudio;

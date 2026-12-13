@@ -11,7 +11,7 @@ make('gold-foil','Goldleaf Relief','#1d1023','#ffd992','#d467ac','Fine gold leaf
 make('slate-ripple','Tidal Slate','#071520','#64e1ff','#3267e0','Wide caustic ripples reflect over a deep-water edge.',['Ripple density','Ripple spacing','Reflection shine','Current motion','Wave bend'],[62,56,85,39,66]),
 make('blue-arches','Lantern Arches','#091429','#62c5ff','#b38fff','Soft-lit vaulted arches frame a clear stage.',['Arch count','Vault height','Light intensity','Vault sway','Stroke thickness'],[46,61,82,29,62]),
 make('desert-horizon','After the Rain','#181123','#ffa874','#e658aa','Layered desert ridges catch the last sunlight.',['Ridge count','Horizon height','Sunset shine','Atmosphere drift','Ridge texture'],[52,56,82,35,58]),
-make('vespers','Vespers Cross','#180e1c','#ffca7b','#ea7288','A narrow cross at the edge, lit through warm evening haze.',['Ray density','Cross scale','Radiance','Haze movement','Cross position'],[53,49,84,27,77]),
+{...make('vespers','Vespers Cross','#180e1c','#ffca7b','#ea7288','A burnished bronze cross at the edge, lit through warm evening haze.',['Ray density','Cross scale','Radiance','Haze movement','Cross position'],[53,49,84,27,77]),loopSeconds:11},
 make('color-faith','Color Benediction','#111027','#ff767e','#6f91ff','Refracted bands of saturated light trace a loose diagonal.',['Band count','Band width','Color intensity','Light motion','Prism angle'],[54,56,81,35,49]),
 make('silver-thread','Silver Threads','#081624','#cdefff','#63bfff','Hairline silver threads sweep around a dark central field.',['Thread count','Thread spread','Thread shine','Thread movement','Thread bend'],[57,53,83,45,66]),
 make('quiet-psalm','Quiet Psalm','#0b1025','#d0d3ff','#c05eff','A soft star trail slips along one edge of a midnight sky.',['Star count','Star scale','Starlight','Sky movement','Trail angle'],[49,44,77,31,67]),
@@ -158,16 +158,15 @@ function render(ctx,w,h,t,c,a,l,U,options,arrange){
   }break;
  }
  case 'vespers':{
-  const X=w*(.48+.48*k),Y=h*(.415+.017*f), L=q*(.18+.37*z),th=q*(.006+.01*z);
+  const X=w*(.48+.48*k),Y=h*(.415+.017*f), L=q*(.18+.37*z);
   halo(X,Y,L*2.25,L*1.72,c,.40);halo(X,Y,L*.87,L*.67,alt,.39);
   for(let i=0;i<count(8,29);i++){
    const angle=-2.3+rand(i+25)*4.44+g*.285, d=L*(.72+rand(i+15)*.7);
    orbit(X+d*Math.cos(angle),Y+d*Math.sin(angle),d*1.08,q*(.004+rand(i)*.024),angle,color(i),.12+rand(i+293)*.32);
   }
-  for(const [start,end] of [[[X,Y-L*.56],[X,Y+L*.88]],[[X-L*.44,Y],[X+L*.44,Y]]]){
-   const trace=v=>{v.moveTo(...start);v.lineTo(...end);};
-   line(trace,c,.26,th*4);line(trace,c,.54,th*1.7);line(trace,white,.88,th*.29);
-  }
+  const shape=(typeof ExtraStudio!=='undefined'?ExtraStudio:require('./looks.js')).crossArt;
+  shape(ctx,w,h,t,U,{mode:'vespers',x:X,y:Y+L*.18,height:L*1.44,width:L*.79,thickness:L*.148,
+   c,alt,base:rgb(l.bg),level:a,glow:b,travel:m,overlay:l.overlay});
   break;
  }
  case 'color-faith':{

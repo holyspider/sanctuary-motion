@@ -1,5 +1,6 @@
 'use strict';
 const ServiceOverlays=(()=>{
+ const placement=typeof PreviewPlacement==='undefined'?require('./placement.js'):PreviewPlacement;
  const duration=300;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,Number.isFinite(n)?n:a));
  const phase=(elapsed,seconds)=>((elapsed%seconds)+seconds)%seconds/seconds;
@@ -29,11 +30,33 @@ const ServiceOverlays=(()=>{
  function alpha(hex,opacity){
   return /^#[\da-f]{6}$/i.test(hex)?hex+Math.round(opacity*255).toString(16).padStart(2,'0'):'#101120';
  }
+ const timerFonts={
+  classic:'700 {size}px ui-monospace, Consolas, Menlo, monospace',
+  modern:'750 {size}px system-ui, sans-serif',
+  editorial:'700 {size}px Georgia, "Times New Roman", serif',
+  bold:'900 {size}px "Arial Black", Impact, sans-serif',
+  typewriter:'700 {size}px "Courier New", monospace',
+  condensed:'700 {size}px Impact, "Arial Narrow", sans-serif'
+ };
+ function timerFont(id,size){
+  return (Object.hasOwn(timerFonts,id)?timerFonts[id]:timerFonts.classic).replace('{size}',size);
+ }
+ function timerLayout(w,h,s){
+  if(!s.countdownOn)return null;
+  const q=Math.min(w,h), cx=w*.5, cy=h*(s.countdownPosition==='top'?.26:.48);
+  const caption=(s.countdownCaption||'').trim(),dial=s.countdownStyle==='dial',card=s.countdownStyle==='card';
+  const hw=q*(dial?.25:.355),top=q*(dial?.25:.154),bottom=q*(dial?.25:.196);
+  return {q,caption,dial,card,top,box:{x:cx-hw,y:cy-top,w:hw*2,h:top+bottom}};
+ }
+ function placed(box,w,h,s,key){
+  const offset=s.placements?.[key];
+  return offset?placement.place(box,w,h,offset):box;
+ }
  function countdown(ctx,w,h,s,elapsed){
-  if(!s.countdownOn)return;
-  const q=Math.min(w,h), x=w*.5, y=h*(s.countdownPosition==='top'?.26:.48);
+  const layout=timerLayout(w,h,s);if(!layout)return;
+  const {q,caption,dial,card,top}=layout,c=placed(layout.box,w,h,s,'countdown');
+  const x=c.x+c.w/2, y=c.y+top;
   const n=clamp(elapsed,0,duration), accent=s.countdownColor, digits=clock(duration-n);
-  const caption=s.countdownCaption.trim(), dial=s.countdownStyle==='dial', card=s.countdownStyle==='card';
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   if(dial){
    ctx.lineWidth=q*.005;ctx.lineCap='round';
@@ -51,7 +74,7 @@ const ServiceOverlays=(()=>{
    ctx.fillStyle=glow;ctx.fillRect(x-q*.49,y-q*.49,q*.98,q*.98);
   }
   ctx.shadowColor='#010212';ctx.shadowBlur=q*.018;ctx.shadowOffsetY=q*.006;
-  ctx.font='700 '+q*(dial?.113:.157)+'px ui-monospace, Consolas, Menlo, monospace';
+  ctx.font=timerFont(s.countdownFont,q*(dial?.113:.157));
   ctx.fillStyle=accent;text(ctx,digits,x,y-(caption?q*.023:0),q*(dial?.413:.68));
   if(caption){
    ctx.font='600 '+q*.029+'px system-ui, sans-serif';ctx.fillStyle='#f2f0ff';
@@ -59,20 +82,27 @@ const ServiceOverlays=(()=>{
   }
   ctx.restore();
  }
- function lowerThird(ctx,w,h,s){
-  const name=s.lowerThirdName.trim(), title=s.lowerThirdTitle.trim();
-  if(!s.lowerThirdOn||(!name&&!title))return;
-  const q=Math.min(w,h), margin=q*.078, accent=s.lowerThirdAccent, ink=s.lowerThirdText, panel=s.lowerThirdPanel;
-  const ribbon=s.lowerThirdStyle==='ribbon', rule=s.lowerThirdStyle==='rule';
+ function lowerLayout(ctx,w,h,s){
+  if(!s.lowerThirdOn)return null;
+  const name=(s.lowerThirdName||'').trim(), title=(s.lowerThirdTitle||'').trim();
+  if(!name&&!title)return null;
+  const q=Math.min(w,h), margin=q*.078;
   const titleSize=q*(name&&title?.031:.051), nameSize=q*.061;
   const nameFont='750 '+nameSize+'px system-ui, sans-serif', titleFont='550 '+titleSize+'px system-ui, sans-serif';
-  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
-  ctx.font=nameFont;const nameWidth=name?ctx.measureText(name).width:0;
-  ctx.font=titleFont;const titleWidth=title?ctx.measureText(title).width:0;
+  ctx.save();ctx.font=nameFont;const nameWidth=name?ctx.measureText(name).width:0;
+  ctx.font=titleFont;const titleWidth=title?ctx.measureText(title).width:0;ctx.restore();
   const pad=q*.036, barH=q*(name&&title?.171:.119);
   const barW=Math.min(w-margin*2,Math.max(q*.42,Math.max(nameWidth,titleWidth)+pad*2.7));
   const x=s.lowerThirdSide==='right'?w-margin-barW:s.lowerThirdSide==='center'?(w-barW)/2:margin;
-  const y=h-margin-barH;
+  return {name,title,q,nameFont,titleFont,pad,box:{x,y:h-margin-barH,w:barW,h:barH}};
+ }
+ function lowerThird(ctx,w,h,s){
+  const layout=lowerLayout(ctx,w,h,s);if(!layout)return;
+  const {name,title,q,nameFont,titleFont,pad}=layout;
+  const {x,y,w:barW,h:barH}=placed(layout.box,w,h,s,'lowerThird');
+  const {lowerThirdAccent:accent,lowerThirdText:ink,lowerThirdPanel:panel}=s;
+  const ribbon=s.lowerThirdStyle==='ribbon', rule=s.lowerThirdStyle==='rule';
+  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
   if(rule){
    box(ctx,x,y,barW,barH,q*.012,alpha(panel,.59));
    box(ctx,x,y+barH-q*.005,barW,q*.005,q*.002,accent);
@@ -100,6 +130,6 @@ const ServiceOverlays=(()=>{
   if(s.countdownOn)countdown(ctx,w,h,s,elapsed);
   if(s.lowerThirdOn)lowerThird(ctx,w,h,s);
  }
- return {duration,phase,clock,sample,videoSize,bitrate,paint,lowerThird};
+ return {duration,phase,clock,sample,videoSize,bitrate,paint,lowerThird,timerFont,timerLayout,lowerLayout};
 })();
 if(typeof module!=='undefined')module.exports=ServiceOverlays;

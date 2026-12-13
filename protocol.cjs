@@ -3,7 +3,7 @@ const files=Object.freeze({
  'index.html':'text/html; charset=utf-8','studio.css':'text/css; charset=utf-8','workspace.css':'text/css; charset=utf-8',
  'looks.js':'text/javascript; charset=utf-8','catalog-data.js':'text/javascript; charset=utf-8',
  'pack-data.js':'text/javascript; charset=utf-8','pack-looks.js':'text/javascript; charset=utf-8',
- 'overlays.js':'text/javascript; charset=utf-8','export-destination.js':'text/javascript; charset=utf-8',
+ 'placement.js':'text/javascript; charset=utf-8','overlays.js':'text/javascript; charset=utf-8','export-destination.js':'text/javascript; charset=utf-8',
  'catalog.js':'text/javascript; charset=utf-8','engine.js':'text/javascript; charset=utf-8','cinematic.js':'text/javascript; charset=utf-8',
  'mp4.js':'text/javascript; charset=utf-8','motion.js':'text/javascript; charset=utf-8','texture.js':'text/javascript; charset=utf-8','weather.js':'text/javascript; charset=utf-8','radiance.js':'text/javascript; charset=utf-8','worship.js':'text/javascript; charset=utf-8','studio.js':'text/javascript; charset=utf-8',
  'cinematic/cedar-morning.jpg':'image/jpeg','cinematic/stillwater-valley.jpg':'image/jpeg',

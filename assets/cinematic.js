@@ -22,8 +22,9 @@ const CinematicStudio=(()=>{
  const paths=definitions.map(([key])=>file(key));
  const sizeLabels={snow:'Flake scale',coast:'Reflection width',falls:'Flow width',celestial:'Glint radius',candles:'Wick halo size',metallic:'Specular width',meadow:'Wind detail size',silk:'Sheen width'};
  const detailLabels={coast:'Reflection detail',falls:'Flow detail',celestial:'Star detail',candles:'Wick detail',metallic:'Glint detail',meadow:'Pollen detail',silk:'Fold detail'};
+ const durations={woods:14,lake:14,desert:16,coast:12,snow:13,chapel:14,falls:10,celestial:17,candles:12,metallic:10,meadow:14,silk:12};
  const looks=definitions.map(([key,name,detail,bg,accent,second,scene,x,y,drift,amount])=>({
-  id:'cinematic-'+key,key,name,detail,bg,accent,second,category,scene,anchor:[x,y],kind:'cinematic',strength:64,
+  id:'cinematic-'+key,key,name,detail,bg,accent,second,category,scene,anchor:[x,y],kind:'cinematic',strength:64,loopSeconds:durations[scene],
   controls:[
    {key:'v0',label:'Camera drift',value:drift,tip:'Adjust the subtle, circular camera movement. No fade or bounce at the join.'},
    {key:'v1',label:sizeLabels[scene]||'Atmosphere width',value:45,tip:'Set the scale of the moving details without resizing the photo.'},

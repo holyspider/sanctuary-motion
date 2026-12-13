@@ -29,6 +29,8 @@ const specs={
  leaf:['Flake count','Flake size','Sheen','Drift','Spin','Metallic flakes that wander, turn and catch the light.']
 };
 // Labels reflect the part of each design being changed, not a generic preset UI.
+const crossDurations={'Glass Cross':8,'Cross of Rays':7,'Silhouette Cross':12};
+const crossNotes={'Glass Cross':'A single beveled glass shape with color shifting across its surface.', 'Cross of Rays':'A sculpted gold cross with soft moving rays behind it.', 'Silhouette Cross':'A dark wood silhouette against gently shifting dusk and haze.'};
 const motifControls={
  focus:['Bar count','Bar thickness','Edge glow','Light drift','Center gap'],
  spectrum:['Curtain folds','Color-band width','Satin shine','Curtain drift','Fold depth'],
@@ -88,9 +90,10 @@ const cats=['Media',...pack.categories,...rows.map(r=>r[0])];
 const media={id:'your-video',name:'Your video',category:'Media',kind:'media',detail:'Use a video file from this device. It is not uploaded.',bg:'#12101b',accent:'#edc88e',strength:70};
 const looks=[media,...rows.flatMap(([category,block])=>block.trim().split('\n').map(line=>{
  const [name,kind,motif,tone,defaultText]=line.split('|'), [bg,accent,second]=tones[tone], defaults=defaultText.split(',').map(Number);
- const spec=(kind==='edge'?edgespec:specs[kind]), labels=motif==='hidden'?['Panel','Spill','Roundness']:((kind==='edge'?null:motifControls[motif])||spec.slice(0,5));
- const detail=motif==='hidden'?'A panel with light spilling out from behind it.':motif==='bottom'?'A soft glow that fades in from the bottom or another edge.':spec[5];
+ const spec=(kind==='edge'?edgespec:specs[kind]), labels=kind==='cross'?['Cross size','Cross width','Glow','Light motion','Vertical position']:motif==='hidden'?['Panel','Spill','Roundness']:((kind==='edge'?null:motifControls[motif])||spec.slice(0,5));
+ const detail=crossNotes[name]||(motif==='hidden'?'A panel with light spilling out from behind it.':motif==='bottom'?'A soft glow that fades in from the bottom or another edge.':spec[5]);
  return {id:idFor(name),name,category,kind,motif,tone,bg,accent,second,defaults,detail,strength:75,
+  ...(crossDurations[name]?{loopSeconds:crossDurations[name]}:{}),
   controls:labels.map((label,i)=>({label,tip:(tips[motif]||[])[i]||('Adjust '+label.toLowerCase()+' for '+name+'.'),key:'v'+i,value:defaults[i],discrete:i===0&&!['edge','cross'].includes(kind)&&(kind!=='panel'||motif==='fins'),options:kind==='edge'&&i===4?edges:null})).concat(kind==='edge'||motif==='hidden'?[]:['snow','embers','window'].includes(motif)?[fallLayout]:[layoutControl])};
 })),...pack.looks];
 const byId=new Map(looks.map(o=>[o.id,o]));
@@ -462,21 +465,10 @@ function render(ctx,w,h,t,c,a,l,U){
   }break;
  }
  case 'cross':{
-  const x=cx,y=h*(.50+(k-.50)*.29), hh=h*(.20+d*.62),ww=hh*(.36+z*.45), width=q*(.012+z*.100), wing=y-hh*.13, ag=A*(1-f*.29+f*.29*Math.sin(p));
-  g(x,wing,ww*.92+b*q*.21,hh*.64+b*q*.21,c,ag*(.38+b*.47));
-  if(m==='rays')for(let j=0;j<12;j++){const angle=j/12*tau+f*.08*Math.sin(t);ctx.save();ctx.translate(x,wing);ctx.rotate(angle);g(q*.35,0,q*.73,width*.41,accentAt(j),ag*.18);ctx.restore();}
-  ctx.save();if(m==='silhouette')ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle=m==='silhouette'?rgba(hex(l.bg),.99):rgba(c,ag*(m==='glass'?.48:.85));
-  ctx.fillRect(x-width/2,y-hh/2,width,hh);ctx.fillRect(x-ww/2,wing-width/2,ww,width);
-  if(m==='glass'){ctx.strokeStyle=rgba(c,ag*.72);ctx.lineWidth=qstroke;ctx.strokeRect(x-width/2,y-hh/2,width,hh);ctx.strokeRect(x-ww/2,wing-width/2,ww,width);}
-  ctx.restore();
-  if(remaster){
-   const sp=Math.sin(t+R(11)*tau), hp=Math.cos(t+R(11)*tau);
-   const dx=x+ww*(.48+.28*f*sp), dy=wing+hh*.43*hp;
-   g(dx,dy,ww*.47,hh*.33,accent2,ag*(.27+b*.45));
-   g(x-ww*(.47+.32*f*hp),wing-hh*.35*sp,ww*.46,hh*.23,c,ag*(.27+b*.38));
-   if(m==='glass')g(x+width*.43,y+hh*.43*sp,width*.28,hh*.19,accent2,ag*.75);
-  }
+  const H=h*(.24+d*.60);
+  const shape=(typeof ExtraStudio!=='undefined'?ExtraStudio:require('./looks.js')).crossArt;
+  shape(ctx,w,h,t,U,{mode:m,x:w*.50,y:h*(.50+(k-.50)*.26),height:H,width:H*(.49+z*.24),thickness:H*(.091+z*.104),
+   c,alt:accent2,base:hex(l.bg),level:A,glow:b,travel:f,overlay:l.overlay});
   break;
  }
  case 'frost':{

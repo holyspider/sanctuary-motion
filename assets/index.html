@@ -4,23 +4,24 @@
 <title>Sanctuary Motion | Worship backdrop studio</title>
 <meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
 <link rel="stylesheet" href="studio.css?v=131-flow">
-<link rel="stylesheet" href="workspace.css?v=140">
-<script defer src="looks.js?v=131-flow"></script>
+<link rel="stylesheet" href="workspace.css?v=152">
+<script defer src="placement.js?v=152"></script>
+<script defer src="looks.js?v=152"></script>
 <script defer src="catalog-data.js?v=131-flow"></script>
 <script defer src="pack-data.js?v=140"></script>
 <script defer src="pack-looks.js?v=140"></script>
-<script defer src="catalog.js?v=140"></script>
+<script defer src="catalog.js?v=152"></script>
 <script defer src="texture.js?v=131-flow"></script>
-<script defer src="worship.js?v=131-flow"></script>
+<script defer src="worship.js?v=152"></script>
 <script defer src="radiance.js"></script>
 <script defer src="weather.js"></script>
-<script defer src="cinematic.js?v=141"></script>
-<script defer src="engine.js?v=141-photo"></script>
+<script defer src="cinematic.js?v=152"></script>
+<script defer src="engine.js?v=152"></script>
 <script defer src="mp4.js?v=131-flow"></script>
-<script defer src="motion.js?v=131-flow"></script>
-<script defer src="overlays.js?v=140"></script>
+<script defer src="motion.js?v=152"></script>
+<script defer src="overlays.js?v=152"></script>
 <script defer src="export-destination.js?v=140"></script>
-<script defer src="studio.js?v=141-photo"></script></head>
+<script defer src="studio.js?v=152"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
@@ -39,9 +40,14 @@
 <div id="looks" class="grid"></div><p id="noLooks" class="status" hidden>No matches. Try a shorter search or clear filters.</p></div>
 <noscript><p>Turn on JavaScript to use the studio.</p></noscript>
 </section>
-<section class="panel stage" id="live-preview" aria-labelledby="current"><div class="stageHead"><div><p class="eyebrow stageLabel"><span></span> LIVE PREVIEW</p><h2 id="current">Prism Tide</h2><p id="lookDetail" class="lookDetail"></p></div><div class="stageTools"><button class="plain" id="favorite" aria-pressed="false" aria-label="Favorite this backdrop" title="Favorite this backdrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button><button class="plain" type="button" id="full" aria-label="Open the preview in fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
-<div class="viewport" id="viewport"><canvas id="preview" aria-label="Animated backdrop preview"></canvas><div class="lyrics" id="lyrics" hidden>Your lyrics here</div><button id="exitFull" type="button" aria-label="Exit fullscreen">Exit fullscreen</button></div>
-<div class="timeline"><button id="play" class="plain" title="Play or pause (Space)" type="button">Pause</button><span id="elapsed"></span><input type="range" aria-label="Preview time" id="seek" min="0" max="1000" value="0"><span id="total"></span></div>
+<section class="panel stage" id="live-preview" aria-labelledby="current"><div class="stageHead"><div><p class="eyebrow stageLabel"><span></span> LIVE PREVIEW</p><h2 id="current">Prism Tide</h2><p id="lookDetail" class="lookDetail"></p></div><div class="stageTools"><label id="dragLayerPicker" class="dragLayerPicker" hidden><span class="srOnly">Layer to drag</span><select id="dragLayer"><option value="backdrop">Backdrop</option></select></label><button class="plain" id="favorite" aria-pressed="false" aria-label="Favorite this backdrop" title="Favorite this backdrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button><button class="plain" type="button" id="full" aria-label="Open the preview in fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
+<div class="viewport" id="viewport"><canvas id="preview" aria-label="Animated backdrop preview"></canvas><div id="previewHandles" class="previewHandles" role="group" aria-label="Move preview assets">
+<button type="button" class="dragHandle dragBackdrop" id="dragBackdrop" aria-label="Move backdrop" aria-describedby="dragHelp"></button>
+<button type="button" class="dragHandle dragOverlay" id="dragTitle" aria-label="Move title banner" aria-describedby="dragHelp" hidden></button>
+<button type="button" class="dragHandle dragOverlay" id="dragCountdown" aria-label="Move countdown" aria-describedby="dragHelp" hidden></button>
+<button type="button" class="dragHandle dragOverlay" id="dragLowerThird" aria-label="Move lower third" aria-describedby="dragHelp" hidden></button>
+</div><div class="lyrics" id="lyrics" hidden>Your lyrics here</div><button id="exitFull" type="button" aria-label="Exit fullscreen">Exit fullscreen</button></div>
+<p id="dragHelp" class="srOnly">Drag to move. Arrow keys nudge; Shift with an arrow moves farther. Home resets the position.</p><div class="timeline"><button id="play" class="plain" title="Play or pause (Space)" type="button">Pause</button><span id="elapsed"></span><input type="range" aria-label="Preview time" id="seek" min="0" max="1000" value="0"><span id="total"></span></div>
 <div class="transport"><div class="transportActions"><label class="check stageLyrics"><input id="showText" type="checkbox"> Sample lyrics</label><button id="jumpTextures" type="button" class="plain">Texture Lab</button></div><span id="formatTag">1920 × 1080 • 10s seamless loop</span></div>
 <div class="quick"><div class="quickHead">Quick palettes<button class="plain" id="originalColors">Restore colors</button></div><div id="swatches"></div></div></section>
 
@@ -67,8 +73,10 @@
 </div>
 <div class="inspectorPage" role="tabpanel" id="settings-motion" aria-labelledby="settings-tab-motion" tabindex="0" hidden>
 <details class="effects" id="motionPanel" open><summary>Motion &amp; framing</summary>
+<p class="controlTip">Drag the backdrop on the preview, or use the shift sliders for precise placement.</p>
 <p class="controlTip" id="loopStyleHint">Motion continues through the loop point without a fade.</p>
 <div id="movementRanges" class="advancedRanges"></div>
+<label class="check"><input type="checkbox" id="recommendedLength" checked> Use the look’s recommended loop length</label>
 <label class="range" for="seconds">Loop duration <output id="secondsValue" for="seconds">10 s</output><input id="seconds" type="range" min="3" max="60" value="10" step="1"></label>
 <label class="selectLabel">Motion curve<select id="ease"><option value="linear">Steady</option><option value="soft">Ease through the middle</option><option value="hang">Linger, then drift</option></select></label>
 <button id="resetMotion" class="plain" type="button">Reset motion</button>
@@ -96,9 +104,10 @@
 <label class="selectLabel">Small caption <input id="countdownCaption" type="text" value="Worship begins in" maxlength="48" autocomplete="off"></label>
 <div class="fieldPair"><label class="selectLabel">Timer design<select id="countdownStyle"><option value="dial">Ring</option><option value="card">Timer card</option><option value="type">Type only</option></select></label>
 <label class="selectLabel">Timer placement<select id="countdownPosition"><option value="center">Center</option><option value="top">Upper third</option></select></label></div>
+<label class="selectLabel">Number font<select id="countdownFont"><option value="classic">Classic digital</option><option value="modern">Modern sans</option><option value="editorial">Editorial serif</option><option value="bold">Heavy display</option><option value="typewriter">Typewriter</option><option value="condensed">Condensed</option></select></label>
 <label class="colorInline">Timer color <input id="countdownColor" type="color" value="#ffffff"></label>
 <button class="plain" id="countdownReset" type="button">Reset preview to 05:00</button>
-</div><p>Your selected backdrop repeats under the clock. Download five minutes of video from Export.</p></details>
+</div><p>Drag the timer on the preview. Your backdrop repeats under the clock. Download five minutes of video from Export.</p></details>
 <details class="effects" id="lowerThirdPanel"><summary>Lower third <span id="lowerThirdState">Off</span></summary>
 <label class="check"><input type="checkbox" id="lowerThirdOn"> Add a lower third</label>
 <div class="advancedRanges overlayFields" id="lowerThirdFields" hidden>
@@ -107,13 +116,13 @@
 <div class="fieldPair"><label class="selectLabel">Lower-third design<select id="lowerThirdStyle"><option value="panel">Broadcast panel</option><option value="ribbon">Glass ribbon</option><option value="rule">Accent underline</option></select></label>
 <label class="selectLabel">Lower-third placement<select id="lowerThirdSide"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
 <div class="colors"><label>Text <input id="lowerThirdText" type="color" value="#ffffff"></label><label>Accent <input id="lowerThirdAccent" type="color" value="#c1a4ff"></label><label>Panel <input id="lowerThirdPanelColor" type="color" value="#101120"></label></div>
-</div><p>Composites over your video or still. Use Export → Lower-third PNG for the reusable overlay on its own.</p></details>
+</div><p>Drag the lower third on the preview to place it. Use Export → Lower-third PNG for the reusable overlay on its own.</p></details>
 <details class="effects" id="titlePanel"><summary>Title banner <span id="titleCount">Off</span></summary><label class="check"><input type="checkbox" id="titleOn"> Include a title banner</label><div id="titleField" class="advancedRanges" hidden><label class="selectLabel">Banner text<input type="text" id="titleText" maxlength="54" placeholder="Sunday Worship" autocomplete="off"></label>
 <label class="selectLabel">Subtitle <input type="text" id="titleSub" maxlength="62" placeholder="Optional second line" autocomplete="off"></label>
 <div class="fieldPair"><label class="selectLabel">Placement<select id="titlePos"><option value="bottom">Lower third</option><option value="center">Center</option><option value="top">Upper third</option></select></label>
 <label class="selectLabel">Style<select id="titleStyle"><option value="ribbon">Ribbon</option><option value="card">Solid panel</option><option value="plain">Text only</option></select></label></div>
 <label class="range" for="titleSize">Text size <output id="titleSizeValue" for="titleSize">100%</output><input id="titleSize" type="range" min="60" max="160" step="5" value="100"></label>
-<label class="colorInline">Text color <input id="titleColor" type="color" value="#ffffff"></label></div><p>The title banner is included in downloads.</p></details>
+<label class="colorInline">Text color <input id="titleColor" type="color" value="#ffffff"></label></div><p>Drag the banner on the preview. Its position is included in downloads.</p></details>
 </div>
 <div class="inspectorPage" role="tabpanel" id="settings-output" aria-labelledby="settings-tab-output" tabindex="0" hidden>
 <label class="selectLabel">Screen size<select id="size"><option value="1920,1080">Widescreen · 1920 × 1080</option><option value="1080,1920">Vertical · 1080 × 1920</option><option value="3840,2160">4K UHD · 3840 × 2160</option><option value="2560,1440">Widescreen · 2560 × 1440</option><option value="2560,1080">Ultrawide · 2560 × 1080</option><option value="1280,720">Widescreen · 1280 × 720</option><option value="custom">Custom dimensions</option></select></label>

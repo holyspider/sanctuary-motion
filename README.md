@@ -1,6 +1,13 @@
-# Sanctuary Motion 1.5.1
+# Sanctuary Motion 1.5.2
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.5.2
+
+- **Drag to place:** Grab the backdrop, title banner, lower third, or countdown directly in the preview. Add a finish and pick it in the preview’s move-layer selector to position it independently. With a preview handle focused, use arrows to nudge or Home to reset. Positions are saved locally and included in exports.
+- **Five rebuilt cross looks:** Each is drawn as one cohesive shape, with distinct glass, gold, carved wood, light, and bronze treatments.
+- **Loop lengths that fit the artwork:** Motion suggests a duration for the cinematic scenes and redesigned crosses; drag the duration slider to override it. The service countdown stays exactly five minutes.
+- **Countdown typography:** In **Layers → 5-minute countdown → Number font**, choose one of six type styles. The caption is unchanged.
 
 ## New in 1.5.1
 

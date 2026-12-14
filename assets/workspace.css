@@ -37,7 +37,7 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:grid;grid-t
 .libraryPanel .card{border-radius:8px}
 .inspectorHeader{border-bottom:none}
 #activeLookTools{margin:0;color:#dfba91}
-.inspectorTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);background:#1e1920;padding:0 5px}
+.inspectorTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--line);background:#1e1920;padding:0 5px}
 .inspectorTabs button{min-width:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:.88rem;font-weight:650;padding:9px 2px}
 .inspectorTabs button:hover{background:#2e262e;color:var(--fg)}
 .inspectorTabs button[aria-selected=true]{border-bottom-color:var(--gold);color:#f4d3a3}
@@ -237,3 +237,20 @@ body{background:var(--base);font-size:14px}
 .dragHandle:disabled{pointer-events:none}
 .dragLayerPicker select{font-size:.75rem;max-width:170px;padding:5px 25px 5px 7px;background-position:right 6px center}
 @media(max-width:580px){.dragLayerPicker select{max-width:104px}.stageTools{gap:5px}}
+
+.servicePage{gap:9px}
+.serviceHero{padding:11px;border-radius:10px;background:linear-gradient(120deg,#2b2048,#161b32);border:1px solid #5b477b}
+.serviceHero .eyebrow{font-size:.66rem;color:#d4c6ff}
+.serviceHero h3{font-size:1.35rem;margin:4px 0 6px}
+.serviceHero p:last-child,.servicePalette p{font-size:.82rem;color:var(--muted);margin:0}
+.servicePage input[type=text]{background:var(--surface);color:var(--fg);min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:8px}
+.servicePalette,.serviceOutputs{display:grid;gap:9px;padding:10px;border:1px solid var(--line);border-radius:9px}
+.servicePalette .plain,.serviceOutputs .plain{justify-self:start}
+.serviceSwatches{display:flex;gap:7px;height:17px}
+.serviceSwatches span{flex:1;border-radius:4px;border:1px solid #ffffff35}
+.serviceProjectActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.serviceOutputs h4{margin:0;font-size:.9rem}
+.serviceOutputs ol{padding-left:1.4em;margin:0;display:grid;gap:6px}
+.serviceOutputs li small{display:block;color:var(--muted);font-size:.75rem}
+#servicePack{padding:10px}
+@media(max-width:350px){.workspaceActions button{padding-inline:4px}.appBar .brand span{font-size:.76rem}}

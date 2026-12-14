@@ -263,7 +263,7 @@ const Engine=(()=>{
  if(photographic)cinematic.scrim(ctx,w,h,conf,U,photoSettings);
  extras.drawTitle(ctx,w,h,c,conf,{glow,rgba});
  }
- function dimensions(x,y){const n=(v,f)=>{const a=Number(v);return Number.isFinite(a)&&a>0?Math.min(2560,Math.max(320,Math.round(a/2)*2)):f;};return [n(x,1920),n(y,1080)];}
+ function dimensions(x,y){const n=(v,f)=>{const a=Number(v);return Number.isFinite(a)&&a>0?Math.min(4096,Math.max(320,Math.round(a/2)*2)):f;};return [n(x,1920),n(y,1080)];}
  function banner(ctx,w,h,conf){extras.drawTitle(ctx,w,h,hex(conf.accent),conf,{glow,rgba});}
  return {looks,effects,draw,dimensions,banner};
 })();

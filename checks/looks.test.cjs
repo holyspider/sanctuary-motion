@@ -8,7 +8,8 @@ assert.equal(new Set(e.looks.map(l=>l.id)).size,panelCount);
 assert.equal(e.looks[0].id,'ember');
 assert.equal(extra.categories.length,6);
 assert.deepEqual(e.dimensions(1919,0),[1920,1080]);
-assert.deepEqual(e.dimensions(40,3000),[320,2560]);
+assert.deepEqual(e.dimensions(40,4800),[320,4096]);
+assert.deepEqual(e.dimensions(3072,768),[3072,768]);
 function draw(look,phase,w=1280,h=720){
  const calls=[];let depth=0;
  const fmt=v=>typeof v==='number'?+v.toFixed(10):v;

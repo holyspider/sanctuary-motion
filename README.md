@@ -1,6 +1,15 @@
-# Sanctuary Motion 1.5.2
+# Sanctuary Motion 1.6.0
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.6.0
+
+- **Service Pack:** Open **Service** to export a single ZIP with a 5:00 countdown MP4, seamless worship MP4, matching welcome and sermon PNGs, and an optional transparent speaker PNG. A cue note and the editable project come along. Unzip and import the media into ProPresenter as usual; the app does not edit your playlist or start playback.
+- **Editable projects:** Save a `.sanctuary.json` file and open it on another computer. Colors, effects, framing, text, layer positions, timer fonts, and output settings remain editable. The workspace autosaves locally, and opening a different project keeps one previous-workspace recovery point. Imported video keeps only its filename: move the footage separately and relink it in Design.
+- **Match your artwork:** Choose a PNG, JPEG, or WebP to pull a matching background and accent palette from it. Nothing is uploaded and the artwork is not embedded.
+- **Wider custom screens:** Enter dimensions up to 4,096 pixels per side and no more than the area of 4,096 × 2,160. The exact output depends on the MP4 encoder; the Service panel shows both loop and countdown dimensions. The countdown stays capped at HD-class dimensions so long exports are practical.
+
+The two MP4s in a Service Pack require a compatible H.264 encoder. If the preflight rejects your sizes or frame rate, use the desktop app or a compatible current Chrome/Edge and try a smaller size or rate. Cancel leaves no incomplete ZIP.
 
 ## New in 1.5.2
 

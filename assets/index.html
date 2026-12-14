@@ -4,7 +4,7 @@
 <title>Sanctuary Motion | Worship backdrop studio</title>
 <meta name="description" content="Make seamless motion backdrops for church screens and livestreams.">
 <link rel="stylesheet" href="studio.css?v=131-flow">
-<link rel="stylesheet" href="workspace.css?v=152">
+<link rel="stylesheet" href="workspace.css?v=153">
 <script defer src="placement.js?v=152"></script>
 <script defer src="looks.js?v=152"></script>
 <script defer src="catalog-data.js?v=131-flow"></script>
@@ -16,16 +16,18 @@
 <script defer src="radiance.js"></script>
 <script defer src="weather.js"></script>
 <script defer src="cinematic.js?v=152"></script>
-<script defer src="engine.js?v=152"></script>
+<script defer src="engine.js?v=153"></script>
 <script defer src="mp4.js?v=131-flow"></script>
 <script defer src="motion.js?v=152"></script>
 <script defer src="overlays.js?v=152"></script>
 <script defer src="export-destination.js?v=140"></script>
-<script defer src="studio.js?v=152"></script></head>
+<script defer src="service-project.js?v=153"></script>
+<script defer src="studio.js?v=153"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
 <button type="button" class="plain" id="toggleSettings" aria-controls="studio-settings" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="8" cy="15" r="1.5"/></svg>Settings</button>
+<button type="button" class="plain" id="jumpService" aria-controls="settings-service">Service</button>
 <button type="button" class="major" id="jumpExport" aria-controls="settings-output"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"/></svg>Export</button>
 </nav></header>
 
@@ -53,7 +55,7 @@
 
 <aside class="panel controls inspector" id="studio-settings" aria-labelledby="controlsTitle">
 <div class="panelTitle inspectorHeader"><div><h2 id="controlsTitle">Inspector</h2><p id="activeLookTools" class="lookDetail"></p></div><button class="closeDock" type="button" id="closeSettings" aria-label="Hide settings panel">×</button></div>
-<div class="inspectorTabs" role="tablist" aria-label="Settings tabs"><button type="button" id="settings-tab-look" role="tab" aria-controls="settings-look" aria-selected="true" tabindex="0" data-tab="look">Design</button><button type="button" id="settings-tab-motion" role="tab" aria-controls="settings-motion" aria-selected="false" tabindex="-1" data-tab="motion">Motion</button><button type="button" id="settings-tab-color" role="tab" aria-controls="settings-color" aria-selected="false" tabindex="-1" data-tab="color">Color</button><button type="button" id="settings-tab-layers" role="tab" aria-controls="settings-layers" aria-selected="false" tabindex="-1" data-tab="layers">Layers</button><button type="button" id="settings-tab-output" role="tab" aria-controls="settings-output" aria-selected="false" tabindex="-1" data-tab="output">Export</button></div>
+<div class="inspectorTabs" role="tablist" aria-label="Settings tabs"><button type="button" id="settings-tab-look" role="tab" aria-controls="settings-look" aria-selected="true" tabindex="0" data-tab="look">Design</button><button type="button" id="settings-tab-motion" role="tab" aria-controls="settings-motion" aria-selected="false" tabindex="-1" data-tab="motion">Motion</button><button type="button" id="settings-tab-color" role="tab" aria-controls="settings-color" aria-selected="false" tabindex="-1" data-tab="color">Color</button><button type="button" id="settings-tab-layers" role="tab" aria-controls="settings-layers" aria-selected="false" tabindex="-1" data-tab="layers">Layers</button><button type="button" id="settings-tab-output" role="tab" aria-controls="settings-output" aria-selected="false" tabindex="-1" data-tab="output">Export</button><button type="button" id="settings-tab-service" role="tab" aria-controls="settings-service" aria-selected="false" tabindex="-1" data-tab="service">Service</button></div>
 <div class="inspectorPage" role="tabpanel" id="settings-look" aria-labelledby="settings-tab-look" tabindex="0">
 <label class="check" id="remasterRow"><input type="checkbox" id="remaster" checked> Enhanced lighting &amp; detail</label>
 <details class="effects lookSettings" id="lookSettingsPanel" open><summary id="lookSettingsTitle">Look settings</summary>
@@ -126,7 +128,8 @@
 </div>
 <div class="inspectorPage" role="tabpanel" id="settings-output" aria-labelledby="settings-tab-output" tabindex="0" hidden>
 <label class="selectLabel">Screen size<select id="size"><option value="1920,1080">Widescreen · 1920 × 1080</option><option value="1080,1920">Vertical · 1080 × 1920</option><option value="3840,2160">4K UHD · 3840 × 2160</option><option value="2560,1440">Widescreen · 2560 × 1440</option><option value="2560,1080">Ultrawide · 2560 × 1080</option><option value="1280,720">Widescreen · 1280 × 720</option><option value="custom">Custom dimensions</option></select></label>
-<div id="custom" hidden><label>Width (px)<input id="width" type="number" min="320" max="2560" step="2" value="1920"></label><label>Height (px)<input id="height" type="number" min="320" max="2560" step="2" value="1080"></label></div>
+<div id="custom" hidden><label>Width (px)<input id="width" type="number" min="320" max="4096" step="2" value="1920"></label><label>Height (px)<input id="height" type="number" min="320" max="4096" step="2" value="1080"></label></div>
+<p class="status deskNote" id="exportSizeHint" hidden></p>
 <label class="selectLabel">Export frame rate<select id="fps"><option value="24">24 fps · film</option><option value="30" selected>30 fps · standard</option><option value="60">60 fps · smooth</option></select></label>
 <label class="selectLabel" for="quality">Video detail<select id="quality"><option value="standard">Standard · smaller file</option><option value="high" selected>High · sharper texture</option><option value="max">Maximum · larger file</option></select></label>
 <p class="status deskNote" id="countdownExportNote" hidden></p>
@@ -136,6 +139,33 @@
 <progress id="progress" value="0" max="1" hidden></progress><button type="button" class="plain" id="cancel" hidden>Cancel export</button>
 <p class="status" id="status" role="status" aria-live="polite">MP4 where supported; WebM fallback.</p>
 <p class="status deskNote">Original graphics · Rendered on your device · No media uploads</p></div>
+
+
+<div class="inspectorPage servicePage" role="tabpanel" id="settings-service" aria-labelledby="settings-tab-service" tabindex="0" hidden>
+<div class="serviceHero"><p class="eyebrow">ONE PROJECT. ONE SUNDAY.</p><h3>Service Pack</h3><p>Use this look for a matching countdown, worship loop, welcome slide, and speaker graphics.</p></div>
+<label class="selectLabel">Service name <input type="text" id="serviceName" maxlength="72" value="Sunday Service" autocomplete="off"></label>
+<div class="servicePalette">
+<div><strong>Match your sermon art</strong><p>Pull colors from a PNG, JPG or WebP. The image stays on this computer.</p></div>
+<button id="servicePickArt" type="button" class="plain">Match colors</button><input type="file" id="serviceArt" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="serviceSwatches" id="serviceSwatches" aria-label="Current service colors"></div>
+</div>
+<div class="serviceProjectActions"><button id="serviceSave" type="button" class="secondary">Save project</button><button id="serviceOpen" type="button" class="plain">Open project</button><input id="serviceOpenFile" type="file" accept=".json,application/json" hidden></div>
+<button id="serviceRestore" type="button" class="plain" hidden>Restore previous workspace</button>
+<button id="servicePack" type="button" class="major">Download service pack</button>
+<progress id="serviceProgress" value="0" max="1" aria-label="Service pack progress" hidden></progress>
+<button id="serviceCancel" class="plain" type="button" hidden>Cancel pack</button>
+<p id="serviceStatus" role="status" aria-live="polite" class="status">Exports run locally. Unzip and import the media into ProPresenter.</p>
+<section class="serviceOutputs" aria-label="What the service pack contains">
+<h4>In the ZIP</h4>
+<ol>
+<li><strong>Five-minute countdown</strong><small id="serviceTimerSpec"></small></li>
+<li><strong>Worship motion</strong><small id="serviceLoopSpec"></small></li>
+<li><strong>Welcome and sermon stills</strong><small id="serviceStillsSpec"></small></li>
+<li><strong>Transparent lower third</strong><small id="serviceLowerSpec"></small></li>
+</ol>
+<button id="serviceEditOverlays" type="button" class="plain">Edit title, timer or speaker</button>
+</section>
+</div>
 
 </aside>
 </main>

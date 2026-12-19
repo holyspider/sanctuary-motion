@@ -235,6 +235,18 @@ Marigold Spark Spill|spark|ochre|5
 Early Morning Rain|weather|fern|2
 Lavender Current Gate|current|ultraviolet|4
 Spiral of Night|orbit|moonrise|5
+First Light Ridge|ridge|sunrise|2
+Blue Hour Summit|ridge|mistshore|4
+Cedar Valley|ridge|pine|1
+Violet Foothills|ridge|orchid|5
+Amber Nave|vault|gold|1
+Sapphire Arcade|vault|neptune|4
+Rose Cloister|vault|rose|0
+Jade Cathedral|vault|mint|5
+Tidal Atlas|contour|lagoon|2
+Copper Strata|contour|harvest|3
+Polar Silk|contour|pearl|0
+Electric Psalms|contour|signal|5
 `.trim().split('\n').map(row => row.split('|'));
 
 if (typeof module !== 'undefined') module.exports = PackRecipes;

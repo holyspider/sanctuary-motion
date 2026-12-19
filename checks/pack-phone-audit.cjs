@@ -49,6 +49,6 @@ app.whenReady().then(async()=>{
  const spike=maximum(r=>r.bridge[0]-Math.max(r.before[0],r.after[0]));
  const exact=maximum(r=>r.exact[0]);
  console.log('Audited',result.length,'Pack Studio looks; exact seam MAE:',exact,'maximum extra RGB-code change at the frame-accurate seam:',spike);
- if(result.length!==231||exact!==0||!Number.isFinite(spike)||spike>.50)throw Error('Pack Studio visibility/sharp seam audit failed');
+ if(result.length!==243||exact!==0||!Number.isFinite(spike)||spike>.50)throw Error('Pack Studio visibility/sharp seam audit failed');
  clearTimeout(timer);app.exit(0);
 }).catch(e=>{console.error(e);clearTimeout(timer);app.exit(1);});

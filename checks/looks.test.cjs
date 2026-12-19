@@ -31,17 +31,17 @@ for(const f of e.effects)assert.notDeepEqual(draw(e.looks[0],.18),draw({...e.loo
 assert.ok(draw({...e.looks[0],titleOn:true,title:'Sunday Worship'},.18).some(v=>v[0]==='fillText'&&v[1]==='Sunday Worship'));
 assert.notDeepEqual(draw(e.looks[6],.35),draw({...e.looks[6],segments:20},.35),'mirror setting changes output');
 const c=require('../assets/catalog.js');
-assert.equal(c.looks.length,124+231);
-assert.equal(c.looks.filter(l=>l.kind!=='media').length,123+231);
+assert.equal(c.looks.length,124+243);
+assert.equal(c.looks.filter(l=>l.kind!=='media').length,123+243);
 const defaults=id=>Object.fromEntries(c.byId.get(id).controls.map(x=>[x.label,x.value]));
 assert.deepEqual(defaults('catalog-bottom-glow'),{Height:35,Softness:60,Breathe:30,Sway:20,Edge:0});
 assert.deepEqual(defaults('catalog-hidden-light'),{Panel:70,Spill:40,Roundness:20});
-assert.equal(pack.looks.length,231,'one original look per public reference pack');
-assert.equal(new Set(pack.looks.map(l=>l.name)).size,231,'all original names distinct');
-assert.equal(new Set(pack.looks.map(l=>l.family)).size,18,'structural design families');
-assert.equal(pack.categories.length,5,'searchable Pack Studio categories');
-assert.equal(new Set(pack.looks.map(l=>l.category)).size,5,'each category represented');
-assert.equal(new Set(pack.looks.map(l=>l.seed)).size,231,'all compositions have unique seeds');
+assert.equal(pack.looks.length,243,'includes Sanctuary collection');
+assert.equal(new Set(pack.looks.map(l=>l.name)).size,243,'all original names distinct');
+assert.equal(new Set(pack.looks.map(l=>l.family)).size,21,'structural design families');
+assert.equal(pack.categories.length,6,'searchable Pack Studio categories');
+assert.equal(new Set(pack.looks.map(l=>l.category)).size,6,'each category represented');
+assert.equal(new Set(pack.looks.map(l=>l.seed)).size,243,'all compositions have unique seeds');
 for(const l of [...c.looks,...require('../assets/radiance.js').looks,...require('../assets/weather.js').looks].filter(l=>l.kind!=='media')){
  for(const control of l.controls){
   const calls=v=>draw({...l,lookSettings:{[control.key]:v}},.37,320,180);

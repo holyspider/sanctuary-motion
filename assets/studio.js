@@ -137,7 +137,7 @@ function prepareCinematicPreview(){
   if(assets[selected]===l&&!busy){status(l.name+' ready.');paint();}
  }).catch(error=>{if(assets[selected]===l&&!busy)status(error.message);});
 }
-function choose(i){if(busy)return;saveAppearance();selected=i;restoreAppearance(assets[i]);syncLoopLength();phase=0;buildLookSettings();refresh();prepareCinematicPreview();seekPreview();goToSettings();}
+function choose(i){if(busy)return;saveAppearance();selected=i;$('surprise').disabled=!availableLooks().length;restoreAppearance(assets[i]);syncLoopLength();phase=0;buildLookSettings();refresh();prepareCinematicPreview();seekPreview();goToSettings();}
 const thumbs=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){paintThumb(e.target);thumbs.unobserve(e.target);}},{root:$('lookScroll'),rootMargin:'200px'}):null;
 function paintThumb(icon){const item=assets[+icon.dataset.look];
  if(item.kind==='cinematic'&&!CinematicStudio.loaded(item)){
@@ -196,9 +196,24 @@ function restoreWorkspace(old){
 }
 try{const old=JSON.parse(localStorage.getItem('sunday-motion-v1')||'null');if(old)restoreWorkspace(old);}catch{}
 const searchable=s=>s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+const visitedLooks=new Set();
+function availableLooks(){
+ return assets.map((_,i)=>i).filter(i=>!cards[i].hidden&&i!==selected&&assets[i].kind!=='media');
+}
+$('surprise').onclick=()=>{
+ if(busy)return;
+ const choices=availableLooks();
+ if(!choices.length)return;
+ visitedLooks.add(selected);
+ let pool=choices.filter(i=>!visitedLooks.has(i));
+ if(!pool.length){visitedLooks.clear();visitedLooks.add(selected);pool=choices;}
+ choose(pool[Math.floor(Math.random()*pool.length)]);
+};
 function filterLooks(){
+ visitedLooks.clear();
  const query=searchable($('lookSearch').value).split(' ').filter(Boolean);let count=0;
  for(let i=0;i<assets.length;i++){const row=assets[i],needle=searchable(row.name+' '+row.category+' '+row.detail);const match=(filter==='All'||row.category===filter||(filter==='Favorites'&&favorites.has(row.id)))&&query.every(q=>needle.includes(q));cards[i].hidden=!match;if(match)count++;}
+ $('surprise').disabled=!availableLooks().length;
  $('lookKinds').value=filter;
  $('lookCount').textContent=count+' '+(count===1?'look':'looks')+(count!==assets.length?' of '+assets.length:'');$('noLooks').hidden=count!==0;
  $('clearLookFilters').hidden=filter==='All'&&!query.length;

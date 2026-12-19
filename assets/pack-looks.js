@@ -23,6 +23,9 @@ const PackStudio = (() => {
   flag:['#111b32','#eab9bc','#8baeff']
  };
  const families={
+  ridge:['Sanctuary','Ranges','Elevation','Haze','Drift','Roughness','Layered mountain silhouettes under a drifting sunrise.'],
+  vault:['Sanctuary','Arches','Span','Radiance','Breathing','Taper','Luminous nested cathedral arches frame the lyrics.'],
+  contour:['Sanctuary','Lines','Amplitude','Ink','Flow','Frequency','Fine topographic waves trace the edges of the screen.'],
   bokeh:['Light','Lens orbs','Focus size','Light bloom','Lens drift','Iris detail','Soft orbs hover at different depths with concentric iris rings.'],
   bloom:['Light','Light pools','Spill radius','Glow level','Wander','Halation','Color washes breathe around the edges of the canvas.'],
   rays:['Light','Light shafts','Shaft width','Shaft intensity','Sweep','Fan spread','Shafts of colored light sweep through a deep wash.'],
@@ -51,7 +54,7 @@ const PackStudio = (() => {
  const layouts=['Perimeter','Side framing','Lower field','Upper canopy','Asymmetric','Diagonal'];
  const hash=s=>{let z=2166136261;for(const c of s)z=Math.imul(z^c.charCodeAt(0),16777619);return z>>>0;};
  const rnd=(seed,n)=>{let x=Math.imul((n+1)^seed,0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967296;};
- const categories=['Light','Nature','Pigment','Geometry','Seasonal'].map(x=>'Pack Studio · '+x);
+ const categories=['Sanctuary','Light','Nature','Pigment','Geometry','Seasonal'].map(x=>'Pack Studio · '+x);
  const looks=recipes.map(([name,family,palette,layout],order)=>{
   if(!Object.hasOwn(families,family)||!Object.hasOwn(palettes,palette)||!/^([0-5])$/.test(layout))throw new Error('Invalid Pack Studio recipe at '+order);
   const id='pack-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
@@ -80,6 +83,55 @@ const PackStudio = (() => {
   const bias=R(81), winding=TAU*R(83), turn=R(84)<.5?-1:1, speed=R(85)>.73?2:1;
   const close=i=>.52+.93*R(i*19+601);
   const pulse=i=>upgraded?Math.sin(phase(i)+.21*Math.sin(2*t+winding))*f:0;
+
+  if (['ridge','vault','contour'].includes(l.family)) {
+   ctx.save();
+   const cx=[.5,.5,.68,.32,.26,.74][layout]*w;
+   const cy=[.5,.58,.72,.28,.46,.62][layout]*h;
+   const drift=wind*Math.sin(t+winding);
+   g(cx,cy,q*scale*.65,q*.52,c,A*.52);
+   if(l.family==='vault'){
+    for(let i=0;i<n;i++){
+     const u=i/n, wave=Math.sin(phase(1)+u*4);
+     const span=w*(.18+.42*u)*scale*(1+.06*wave*wind);
+     const top=h*(.31-.46*u+.026*drift), foot=top+h*(.15+k*.45);
+     ctx.beginPath();
+     ctx.moveTo(cx-span,h);
+     ctx.lineTo(cx-span,foot);
+     ctx.bezierCurveTo(cx-span,top,cx-span*k,top,cx,top-h*.12*k);
+     ctx.bezierCurveTo(cx+span*k,top,cx+span,top,cx+span,foot);
+     ctx.lineTo(cx+span,h);
+     for(const width of [12,2]){
+      ctx.lineWidth=q*width/900;
+      ctx.strokeStyle=rgba(sw(i),A*(width===2?.59:.09)*(1+.38*wave*wind));
+      ctx.stroke();
+     }
+    }
+   }else{
+    const hills=l.family==='ridge', count=hills?Math.ceil(n/2):n*3;
+    for(let i=0;i<count;i++){
+     const u=i/count, offset=hills?R(i)*TAU:u*2;
+     ctx.beginPath();
+     for(let j=0;j<=128;j++){
+      const x=j/128, angle=x*(5+R(37)*4)+offset+wind*.35*Math.sin(t+u*3);
+      const roll=Math.sin(angle)+.38*Math.sin(angle*2.6+winding)+k*.16*Math.sin(angle*7+drift);
+      const y=hills?h*(.61+.42*u-.13*z+.079*scale*roll-.12*Math.abs(x-cx/w)):
+       cy+h*(.37*(u-.5)+.11*scale*roll+.065*Math.sin(x*13+u*5+t)*wind);
+      if(j)ctx.lineTo(x*w,y);else ctx.moveTo(0,y);
+     }
+     ctx.lineWidth=q*(hills?1.6:1)/720;
+     ctx.strokeStyle=rgba(sw(i),A*(hills?.39:.54));
+     ctx.stroke();
+     if(hills){
+      ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+      ctx.fillStyle=rgba(hex(l.bg),a*.87);ctx.fill();
+      ctx.fillStyle=rgba(c3,A*.54*(1-u));ctx.fill();
+     }
+    }
+   }
+   ctx.restore();
+   return;
+  }
   function place(i,drift=f){
    const u=R(i*9+1), v=R(i*9+2), r=R(i*9+3);let x=u,y=v;
    if(layout===0){if(r<.5)x=u<.5?u*.60:.70+(u-.5)*.60;else y=v<.5?v*.60:.70+(v-.5)*.60;}

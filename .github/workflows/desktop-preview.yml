@@ -1,5 +1,5 @@
 name: Desktop preview
-run-name: Sanctuary Motion 1.6.0
+run-name: Sanctuary Motion 1.7.0
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 env:
-  PREVIEW_VERSION: 1.6.0
+  PREVIEW_VERSION: 1.7.0
 jobs:
   build:
     strategy:
@@ -96,7 +96,7 @@ jobs:
             echo "::notice::This preview tag already has a release; published installers will not be overwritten."
             exit 0
           fi
-          note="Build a Sunday Service Pack, match colors from your own artwork, save and reopen portable projects, and export wider custom screen sizes. The pack includes a five-minute countdown, a worship loop, welcome and sermon stills, and optional speaker graphics. This is a test build: Windows is unsigned, and macOS builds are ad hoc signed and not Apple-notarized. System security may block installation. This release does not enable automatic installation of updates."
+          note="Explore twelve new Sanctuary backdrops with layered mountain ranges, luminous vaulted arches and flowing contour lines. Use Surprise me to cycle through filtered looks without repeats. This is a test build: Windows is unsigned, and macOS builds are ad hoc signed and not Apple-notarized. System security may block installation. This release does not enable automatic installation of updates."
           gh release create "$tag" "$win" "$arm" "$intel" SHA256SUMS.txt \
             --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Sanctuary Motion ${PREVIEW_VERSION} Preview" --notes "$note"

@@ -49,7 +49,7 @@ Generated scenes run forward without a crossfade. Local videos use a short overl
 
 The [1.7.0 preview release](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.7.0) offers direct downloads without a GitHub account.
 
-| Computer | Version 1.6.0 preview |
+| Computer | Version 1.7.0 preview |
 | --- | --- |
 | Windows x64 | [Windows Setup (.exe)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/Sanctuary-Motion-1.7.0-Windows-Setup.exe) |
 | Mac with Apple silicon (M-series) | [Mac Apple silicon (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/Sanctuary-Motion-1.7.0-mac-arm64.dmg) |

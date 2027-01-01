@@ -1,6 +1,12 @@
-# Sanctuary Motion 1.7.0
+# Sanctuary Motion 1.8.0
 
 Sanctuary Motion makes seamless, customizable video backgrounds for church screens and livestreams. The editor and exports work offline. This source kit is for building and testing; it is not a signed installer.
+
+## New in 1.8.0
+
+- **Cleaner video for ProPresenter:** MP4 exports now use standard BT.709 video levels and say so in the file, so ProPresenter, QuickTime, projectors and stream encoders show the colors as designed. A fixed, fine dither keeps dark gradients from breaking into visible bands. If a computer's encoder can't take these frames, the export quietly uses the browser's own conversion as before.
+- **Sharper files at the same size:** The encoder tries H.264 High profile first, then Main, then the original Baseline, so the same bitrate keeps more gradient detail wherever the computer supports it.
+- **Export all favorites at once:** Tap the heart on the looks you want, then choose **Export → Export favorites as ZIP**. Each favorite is rendered with the current size, frame rate, quality, title and finishes, just as if you picked it and pressed Download video, up to 30 at a time. Imported video and the countdown are left out. Unzip and import the MP4s into ProPresenter as usual.
 
 ## New in 1.7.0
 
@@ -47,17 +53,17 @@ Generated scenes run forward without a crossfade. Local videos use a short overl
 
 ## Download the desktop app
 
-The [1.7.0 preview release](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.7.0) offers direct downloads without a GitHub account.
+The [1.8.0 preview release](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.8.0) offers direct downloads without a GitHub account.
 
-| Computer | Version 1.7.0 preview |
+| Computer | Version 1.8.0 preview |
 | --- | --- |
-| Windows x64 | [Windows Setup (.exe)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/Sanctuary-Motion-1.7.0-Windows-Setup.exe) |
-| Mac with Apple silicon (M-series) | [Mac Apple silicon (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/Sanctuary-Motion-1.7.0-mac-arm64.dmg) |
-| Mac with Intel processor | [Mac Intel (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/Sanctuary-Motion-1.7.0-mac-x64.dmg) |
+| Windows x64 | [Windows Setup (.exe)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.8.0/Sanctuary-Motion-1.8.0-Windows-Setup.exe) |
+| Mac with Apple silicon (M-series) | [Mac Apple silicon (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.8.0/Sanctuary-Motion-1.8.0-mac-arm64.dmg) |
+| Mac with Intel processor | [Mac Intel (.dmg)](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.8.0/Sanctuary-Motion-1.8.0-mac-x64.dmg) |
 
 The Windows test installer is unsigned and both macOS 13+ test builds are ad hoc signed and not Apple-notarized. Your computer may block installation. Preview builds don't automatically install updates. For the browser option, follow the instructions below.
 
-[Verify installer SHA-256 checksums](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.7.0/SHA256SUMS.txt) · [Previous 1.5.2 preview](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.5.2)
+[Verify installer SHA-256 checksums](https://github.com/holyspider/sanctuary-motion/releases/download/preview-v1.8.0/SHA256SUMS.txt) · [Previous 1.7.0 preview](https://github.com/holyspider/sanctuary-motion/releases/tag/preview-v1.7.0)
 
 ## Start in the browser
 
@@ -99,7 +105,7 @@ Use Node.js 22.12 or later. From this folder:
 npm ci
 npm start
 npm run test:desktop
-node --test checks/looks.test.cjs checks/motion.test.cjs
+node --test checks/looks.test.cjs checks/motion.test.cjs checks/video-frames.test.cjs
 ```
 
 Run `npm run package:mac` on a Mac or `npm run package:win` on Windows to create an unsigned test build in `test-build/`. This build is for local QA, not public distribution. It can notify you about GitHub downloads. It cannot install updates itself.

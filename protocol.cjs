@@ -5,7 +5,7 @@ const files=Object.freeze({
  'pack-data.js':'text/javascript; charset=utf-8','pack-looks.js':'text/javascript; charset=utf-8',
  'service-project.js':'text/javascript; charset=utf-8','placement.js':'text/javascript; charset=utf-8','overlays.js':'text/javascript; charset=utf-8','export-destination.js':'text/javascript; charset=utf-8',
  'catalog.js':'text/javascript; charset=utf-8','engine.js':'text/javascript; charset=utf-8','cinematic.js':'text/javascript; charset=utf-8',
- 'mp4.js':'text/javascript; charset=utf-8','motion.js':'text/javascript; charset=utf-8','texture.js':'text/javascript; charset=utf-8','weather.js':'text/javascript; charset=utf-8','radiance.js':'text/javascript; charset=utf-8','worship.js':'text/javascript; charset=utf-8','studio.js':'text/javascript; charset=utf-8',
+ 'mp4.js':'text/javascript; charset=utf-8','video-frames.js':'text/javascript; charset=utf-8','motion.js':'text/javascript; charset=utf-8','texture.js':'text/javascript; charset=utf-8','weather.js':'text/javascript; charset=utf-8','radiance.js':'text/javascript; charset=utf-8','worship.js':'text/javascript; charset=utf-8','studio.js':'text/javascript; charset=utf-8',
  'cinematic/cedar-morning.jpg':'image/jpeg','cinematic/stillwater-valley.jpg':'image/jpeg',
  'cinematic/desert-mercy.jpg':'image/jpeg','cinematic/midnight-tide.jpg':'image/jpeg',
  'cinematic/winter-chapel.jpg':'image/jpeg','cinematic/window-of-light.jpg':'image/jpeg',
@@ -29,6 +29,6 @@ function respond(req,assets){
  }});
 }
 function safeDownloadName(name){
- return typeof name==='string'&&(/^(?:sunday|sanctuary)-motion-[a-z\d-]{1,120}\.(mp4|webm|png)$/i.test(name)||/^sanctuary-service-[a-z\d-]{1,55}\.(zip|sanctuary\.json)$/i.test(name))?name:null;
+ return typeof name==='string'&&(/^(?:sunday|sanctuary)-motion-[a-z\d-]{1,120}\.(mp4|webm|png|zip)$/i.test(name)||/^sanctuary-service-[a-z\d-]{1,55}\.(zip|sanctuary\.json)$/i.test(name))?name:null;
 }
 module.exports={files,assetFrom,respond,safeDownloadName};

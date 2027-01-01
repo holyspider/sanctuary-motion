@@ -67,6 +67,11 @@ function encoding(w,h,fps,mode='high'){
  const level=[[8192,245760,20000000,'28'],[8704,522240,50000000,'2a'],[22080,589824,135000000,'32'],[36864,983040,240000000,'33'],[36864,2073600,240000000,'34']].find(([f,r,b])=>blocks<=f&&rate<=r&&bitrate<=b)?.[3]||'34';
  return {codec:'avc1.4200'+level,bitrate};
 }
+// The encoding level stays the same; only the profile changes.
+function codecCandidates(codec){
+ const level=String(codec).slice(-2);
+ return [...new Set(['avc1.6400'+level,'avc1.4d00'+level,codec])];
+}
 function recommendedSeconds(look){return Math.round(clamp(look?.loopSeconds,3,60,10));}
 function framing(w,h,opts={}){
  const scale=clamp(opts.zoom,65,240,100)/100;
@@ -96,6 +101,6 @@ function paint(ctx,w,h,phase,opts){
  }
  if(opts.titleOn)Engine.banner(ctx,w,h,opts);
 }
-return {ranges,palettes,phasePlan,steady,clipFrames,framing,recommendedSeconds,encoding,paint};
+return {ranges,palettes,phasePlan,steady,clipFrames,framing,recommendedSeconds,encoding,codecCandidates,paint};
 })();
 if(typeof module!=='undefined')module.exports=MotionStudio;

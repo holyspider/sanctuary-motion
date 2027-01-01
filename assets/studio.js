@@ -224,10 +224,11 @@ for(const name of filters)$('lookKinds').append(new Option(name==='All'?'All '+a
 $('lookKinds').onchange=()=>{filter=$('lookKinds').value;filterLooks();};
 $('lookSearch').addEventListener('input',filterLooks);
 $('clearLookFilters').onclick=clearGallery;
-let favorites=new Set();
+let favorites=new Set();const batchLimit=30;
 try{favorites=new Set(JSON.parse(localStorage.getItem('sanctuary-favorites')||'[]'));}catch{}
 function markFavorites(){
  cards.forEach((card,i)=>card.classList.toggle('saved',favorites.has(assets[i].id)));
+ if(typeof syncFavoritesZip==='function')syncFavoritesZip();
 }
 markFavorites();
 $('favorite').onclick=()=>{
@@ -341,7 +342,7 @@ function makeCanvas([w,h]){const c=document.createElement('canvas');c.width=w;c.
 function progress(p){$('progress').value=Math.min(1,p);}
 let buildingPack=false;
 const testCancel=()=>{if(stopSignal)throw new DOMException('Export cancelled','AbortError');};
-function setBusy(v){if(v)finishDrag();busy=v;positionHandles();lastTime=0;for(const k of [...keys,'seek','play','originalColors','video','still','clearFx','palette','resetMotion','resetColor','localVideo','resetLookSettings','finishSearch','finishSelect','addFinish','countdownReset','lowerThirdPNG','serviceName','servicePickArt','serviceArt','serviceSave','serviceOpen','serviceOpenFile','serviceRestore','servicePack','serviceEditOverlays'])$(k).disabled=v;for(const e of document.querySelectorAll('#lookParamControls input,#lookParamControls select,#finishLayers input,#finishLayers select,#finishLayers button'))e.disabled=v||e.dataset.boundary==='true';for(const e of document.querySelectorAll('#looks button,#swatches button'))e.disabled=v;for(const e of $('effectControls').querySelectorAll('[data-setting]'))e.disabled=v;$('ease').disabled=v||MotionStudio.steady(settings);$('progress').hidden=!v;$('cancel').hidden=!v;$('serviceProgress').hidden=!v||!buildingPack;$('serviceCancel').hidden=!v||!buildingPack;proExport?.update();}
+function setBusy(v){if(v)finishDrag();busy=v;positionHandles();lastTime=0;for(const k of [...keys,'seek','play','originalColors','video','still','favoritesZip','clearFx','palette','resetMotion','resetColor','localVideo','resetLookSettings','finishSearch','finishSelect','addFinish','countdownReset','lowerThirdPNG','serviceName','servicePickArt','serviceArt','serviceSave','serviceOpen','serviceOpenFile','serviceRestore','servicePack','serviceEditOverlays'])$(k).disabled=v;for(const e of document.querySelectorAll('#lookParamControls input,#lookParamControls select,#finishLayers input,#finishLayers select,#finishLayers button'))e.disabled=v||e.dataset.boundary==='true';for(const e of document.querySelectorAll('#looks button,#swatches button'))e.disabled=v;for(const e of $('effectControls').querySelectorAll('[data-setting]'))e.disabled=v;$('ease').disabled=v||MotionStudio.steady(settings);$('progress').hidden=!v;$('cancel').hidden=!v;$('serviceProgress').hidden=!v||!buildingPack;$('serviceCancel').hidden=!v||!buildingPack;proExport?.update();}
 $('cancel').onclick=()=>{stopSignal=true;status('Cancelling export…');};
 function pngBlob(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('This browser could not create the PNG.')),'image/png'));}
 async function exportStill(destination='download'){
@@ -397,29 +398,42 @@ function paintVideo(canvas,s){
 }
 async function mp4Config([w,h],s){
  if(!globalThis.VideoEncoder||!globalThis.VideoFrame)throw new Error('WebCodecs unavailable');
- const fps=exportFps(s), config={...MotionStudio.encoding(w,h,fps,s.quality),width:w,height:h,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
- config.bitrate=ServiceOverlays.bitrate(config.bitrate,s.countdownOn,s.quality);
- if(!(await VideoEncoder.isConfigSupported(config)).supported)throw new Error('MP4 encoder unavailable for '+w+' × '+h+' at '+fps+' fps');
- return config;
+ const fps=exportFps(s), base={...MotionStudio.encoding(w,h,fps,s.quality),width:w,height:h,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
+ base.bitrate=ServiceOverlays.bitrate(base.bitrate,s.countdownOn,s.quality);
+ // Prefer High, then Main profile: the same bitrate keeps more gradient detail.
+ // Fall back to the original Baseline codec where the computer lacks them.
+ for(const codec of MotionStudio.codecCandidates(base.codec)){
+  const config={...base,codec};
+  try{if((await VideoEncoder.isConfigSupported(config)).supported)return config;}catch{}
+ }
+ throw new Error('MP4 encoder unavailable for '+w+' × '+h+' at '+fps+' fps');
 }
 async function encodeMP4(canvas,s,onProgress=progress,prepared){
+ const config=prepared||await mp4Config([canvas.width,canvas.height],s);
+ // Convert to BT.709 video levels with anti-banding dither ourselves. If this
+ // computer's encoder refuses such frames, use the browser's own conversion.
+ try{return await encodeFrames(canvas,s,onProgress,config,true);}
+ catch(e){if(e.name==='AbortError')throw e;console.warn('Standard-color frames unavailable; using browser conversion',e);onProgress(0);return encodeFrames(canvas,s,onProgress,config,false);}
+}
+async function encodeFrames(canvas,s,onProgress,config,standard){
  const [w,h]=[canvas.width,canvas.height],fps=exportFps(s),count=ServiceOverlays.sample(0,fps,s.seconds,s.countdownOn).count;
- const config=prepared||await mp4Config([w,h],s);
- const frames=[];let avc,encoderError;const render=paintVideo(canvas,s);
- const encoder=new VideoEncoder({output:(chunk,metadata)=>{const d=metadata?.decoderConfig?.description;if(d){avc=d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer,d.byteOffset,d.byteLength).slice();}const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);frames.push({data,key:chunk.type==='key',time:chunk.timestamp});},error:e=>{encoderError=e;}});
+ const frames=[];let avc,space=null,encoderError;const render=paintVideo(canvas,s);
+ const makeFrame=standard?VideoFrames.maker(canvas):(timestamp,duration)=>new VideoFrame(canvas,{timestamp,duration});
+ const encoder=new VideoEncoder({output:(chunk,metadata)=>{const dc=metadata?.decoderConfig,d=dc?.description;if(d){avc=d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer,d.byteOffset,d.byteLength).slice();}if(dc?.colorSpace)space=dc.colorSpace;const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);frames.push({data,key:chunk.type==='key',time:chunk.timestamp});},error:e=>{encoderError=e;}});
  try{
   encoder.configure(config);
   for(let i=0;i<count;i++){
    testCancel();if(encoderError)throw encoderError;
    while(encoder.encodeQueueSize>5){await pause(12);testCancel();if(encoderError)throw encoderError;}
    await render(ServiceOverlays.sample(i,fps,s.seconds,s.countdownOn));
-   const p=Math.round(i*1e6/fps),q=Math.round((i+1)*1e6/fps),videoFrame=new VideoFrame(canvas,{timestamp:p,duration:q-p});
+   const p=Math.round(i*1e6/fps),q=Math.round((i+1)*1e6/fps),videoFrame=makeFrame(p,q-p);
    try{encoder.encode(videoFrame,{keyFrame:i%(fps*2)===0});}finally{videoFrame.close();}
    if(i%6===0){onProgress(i/count);await pause(0);}
   }
   await encoder.flush();testCancel();if(encoderError)throw encoderError;
   if(frames.length!==count||frames.some((f,i)=>f.time!==Math.round(i*1e6/fps)))throw new Error('Encoder dropped or reordered frames');
-  return {blob:new Blob(MakeMP4(w,h,frames,avc,fps),{type:'video/mp4'}),ext:'mp4'};
+  const color=VideoFrames.colr(space?.matrix?space:standard?VideoFrames.colorSpace:null);
+  return {blob:new Blob(MakeMP4(w,h,frames,avc,fps,color),{type:'video/mp4'}),ext:'mp4',codec:config.codec,standard};
  }finally{if(encoder.state!=='closed')encoder.close();}
 }
 async function record(canvas,s,mp4Only=false){
@@ -463,6 +477,40 @@ async function exportVideo(destination='download'){
  finally{setBusy(false);updateFinishPicker();seekPreview();paint();}
 }
 $('video').onclick=()=>void exportVideo();
+// Render every favorite with the current output, title and finish settings,
+// just as picking each one and pressing Download video would, into one ZIP.
+function favoriteIndexes(){return assets.map((a,i)=>favorites.has(a.id)&&a.kind!=='media'?i:-1).filter(i=>i>=0);}
+function selectQuietly(i){saveAppearance();selected=i;restoreAppearance(assets[i]);syncLoopLength();phase=0;buildLookSettings();refresh(false);}
+function syncFavoritesZip(){
+ const n=favoriteIndexes().length,b=$('favoritesZip');if(!b)return;
+ b.hidden=!n;b.textContent='Export '+(n===1?'1 favorite':Math.min(n,batchLimit)+' favorites')+' as ZIP';
+}
+async function exportFavorites(){
+ if(busy)return;
+ const list=favoriteIndexes().slice(0,batchLimit),skipped=favoriteIndexes().length-list.length;
+ if(!list.length){status('Tap the heart on a few looks first, then export them together.');return;}
+ const baseSize=getSize();if(!sizeSupported(baseSize)){status(sizeWarning);return;}
+ const home=selected,entries=[];
+ stopSignal=false;setBusy(true);progress(0);
+ try{
+  const config=await mp4Config(baseSize,{...snapshot(),countdownOn:false}).catch(e=>{throw Error(e.message==='WebCodecs unavailable'?'This browser can’t render MP4 batches. Use the desktop app or current Chrome/Edge.':e.message+'. Try a smaller screen size or a lower frame rate.');});
+  for(const [n,i] of list.entries()){
+   testCancel();selectQuietly(i);setBusy(true);
+   const s={...snapshot(),countdownOn:false};
+   status('Rendering '+(n+1)+' of '+list.length+' · '+s.name+'…');
+   await CinematicStudio.load(s);testCancel();
+   const out=await encodeMP4(makeCanvas(baseSize),s,t=>progress((n+t)/list.length*.97),config);
+   entries.push({name:String(n+1).padStart(2,'0')+'-'+fileName(s,baseSize,'mp4').replace(/^sanctuary-motion-/,''),blob:out.blob});
+  }
+  status('Packing '+entries.length+' loops into one ZIP…');
+  const zip=await ServiceProject.zip(entries,testCancel).catch(e=>{throw e.name==='AbortError'?e:Error(/too large/.test(e.message)?'These loops are too large for one ZIP. Try fewer favorites, standard quality or a smaller size.':e.message);});
+  testCancel();download(zip,'sanctuary-motion-favorites-'+baseSize.join('x')+'.zip');progress(1);
+  status(entries.length+' loops exported'+(skipped?' (the first '+batchLimit+' favorites)':'')+'. Unzip, import the MP4s into ProPresenter and turn on Loop.');
+ }catch(e){status(e.name==='AbortError'?'Export cancelled. No ZIP was downloaded.':(e.message||'Batch export failed. Try a smaller screen size.'));}
+ finally{setBusy(false);selectQuietly(home);updateFinishPicker();seekPreview();paint();}
+}
+$('favoritesZip').onclick=()=>void exportFavorites();
+syncFavoritesZip();
 function make(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
 function makeRange(label,tip,value,cb,min=0,max=100,suffix='%'){
  const row=make('div','controlRow'), lab=make('label','range',label), out=make('output'), input=make('input'), help=make('small','controlTip',tip);

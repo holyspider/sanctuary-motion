@@ -17,12 +17,13 @@
 <script defer src="weather.js"></script>
 <script defer src="cinematic.js?v=152"></script>
 <script defer src="engine.js?v=153"></script>
-<script defer src="mp4.js?v=131-flow"></script>
-<script defer src="motion.js?v=152"></script>
+<script defer src="mp4.js?v=170"></script>
+<script defer src="video-frames.js?v=170"></script>
+<script defer src="motion.js?v=170"></script>
 <script defer src="overlays.js?v=152"></script>
 <script defer src="export-destination.js?v=140"></script>
 <script defer src="service-project.js?v=153"></script>
-<script defer src="studio.js?v=153"></script></head>
+<script defer src="studio.js?v=170"></script></head>
 <body>
 <header class="top appBar"><div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#9c8aff"/><path d="M10 27c4-1 6-10 12-10s8 9 12 10M10 32c4-1 6-10 12-10s8 9 12 10M10 22c4-1 6-10 12-10s8 9 12 10" fill="none" stroke="#110e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Sanctuary Motion<small>MOTION STUDIO</small></span></div><nav class="workspaceActions" aria-label="Studio panels">
 <button type="button" class="plain" id="toggleLooks" aria-controls="look-library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="12" y="3" width="5" height="5" rx=".8"/><rect x="3" y="12" width="5" height="5" rx=".8"/><rect x="12" y="12" width="5" height="5" rx=".8"/></svg>Looks <span class="libraryBadge" id="lookBadge"></span></button>
@@ -133,7 +134,7 @@
 <label class="selectLabel">Export frame rate<select id="fps"><option value="24">24 fps · film</option><option value="30" selected>30 fps · standard</option><option value="60">60 fps · smooth</option></select></label>
 <label class="selectLabel" for="quality">Video detail<select id="quality"><option value="standard">Standard · smaller file</option><option value="high" selected>High · sharper texture</option><option value="max">Maximum · larger file</option></select></label>
 <p class="status deskNote" id="countdownExportNote" hidden></p>
-<div class="actions"><button type="button" class="major" id="video">Download video</button><button type="button" class="secondary" id="still">Save PNG still</button></div>
+<div class="actions"><button type="button" class="major" id="video">Download video</button><button type="button" class="secondary" id="still">Save PNG still</button><button type="button" class="secondary" id="favoritesZip" hidden title="Renders each favorite with the size, frame rate, quality, title and finishes set here">Export favorites as ZIP</button></div>
 <button type="button" class="plain" id="lowerThirdPNG" hidden>Save transparent lower-third PNG</button>
 <section id="proPresenterExport" class="proExport" aria-label="Send export to ProPresenter"></section>
 <progress id="progress" value="0" max="1" hidden></progress><button type="button" class="plain" id="cancel" hidden>Cancel export</button>
